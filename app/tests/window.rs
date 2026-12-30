@@ -76,6 +76,19 @@ mod linux {
         found
     }
 
+    /// The lines of a list, however deep they are.
+    fn lines(inside: &gtk::Widget) -> Vec<gtk::ToggleButton> {
+        let children = std::iter::successors(inside.first_child(), gtk::Widget::next_sibling);
+        children
+            .flat_map(|child| {
+                child
+                    .clone()
+                    .downcast()
+                    .map_or_else(|_| lines(&child), |line| vec![line])
+            })
+            .collect()
+    }
+
     struct Seen(gtk::Window);
 
     impl Seen {
@@ -110,6 +123,14 @@ mod linux {
                     .unwrap_or_else(|| panic!("no key {name}"))
                     .emit_clicked();
             }
+        }
+
+        /// Choose this line of the first list.
+        fn choose(&self, line: usize) {
+            let lists = self.parts::<gtk::MenuButton>().into_iter();
+            let mut lists = lists.filter(|list| list.has_css_class("choice"));
+            let list = lists.next().and_then(|list| list.popover()?.child()).unwrap();
+            lines(&list)[line].emit_clicked();
         }
 
         /// Type or paste this where the cursor is.
@@ -207,7 +228,7 @@ mod linux {
         assert_eq!(seen.answer(), "0.0025", "metres in kilometres");
         seen.press("Swap_both_units");
         assert_eq!(seen.answer(), "2,500");
-        seen.parts::<gtk::DropDown>()[0].set_selected(2);
+        seen.choose(2);
         seen.press("C 0");
         assert_eq!(seen.answer(), "−273.15", "kelvins in degrees Celsius");
         seen.act("units");

@@ -31,14 +31,3 @@ button.sum {
 }
 button.sum:hover, button.sum:active { background: var(--bx-raised); }
 button.sum:focus-visible { outline: 2px solid var(--bx-text); outline-offset: -2px; }
-
-.units dropdown > button {
-  min-height: 34px; padding: 5px 13px; border: 1px solid var(--bx-edge); border-radius: 8px; box-shadow: none;
-  background: var(--bx-raised); color: var(--bx-text); font-size: 13px; font-weight: 500;
-}
-.units dropdown > button:focus-visible { outline: 2px solid var(--bx-text); outline-offset: 2px; }
-.units dropdown > popover > contents {
-  padding: 5px; border: 1px solid var(--bx-edge); border-radius: 13px; background: var(--bx-card); color: var(--bx-text);
-}
-.units dropdown > popover row { min-height: 34px; padding: 5px 8px; border-radius: 8px; color: var(--bx-text); }
-.units dropdown > popover row:hover, .units dropdown > popover row:selected { background: var(--bx-raised); }
