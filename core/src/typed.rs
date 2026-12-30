@@ -83,7 +83,12 @@ impl Typed {
         let text = self.text();
         match self.answer(None) {
             Ok(answer) if !answer.rounded && !answer.text.contains(['−', '⁰', '×']) => answer.text,
-            _ => format!("({text})"),
+            _ => {
+                // A bracket that stayed open at the end closes first, or ours would close that one instead.
+                let count = |sign| text.matches(sign).count();
+                let still_open = count('(').saturating_sub(count(')'));
+                format!("({text}{})", ")".repeat(still_open))
+            }
         }
     }
 
