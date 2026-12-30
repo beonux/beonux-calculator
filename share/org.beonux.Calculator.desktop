@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Application
+Name=Calculator
+Name[fr]=Calculatrice
+Comment=Work out a sum or turn a unit into another
+Comment[fr]=Faire un calcul ou convertir une unité
+Exec=beonux-calculator
+Icon=accessories-calculator
+Categories=Utility;Calculator;
+Keywords=Sum;Number;Percent;Unit;Convert;
+Keywords[fr]=Calcul;Nombre;Pourcentage;Unité;Convertir;
+StartupNotify=true

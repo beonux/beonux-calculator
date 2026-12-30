@@ -1,0 +1,44 @@
+.bar { padding: 5px 13px; }
+.body { padding: 0 13px 13px 13px; }
+entry.typed {
+  min-height: 34px; padding: 5px 8px; border: 1px solid transparent; border-radius: 8px;
+  background: none; color: var(--bx-quiet); box-shadow: none; font-size: 18px; font-feature-settings: "tnum";
+}
+entry.typed:focus-within { border-color: var(--bx-rim); outline: none; }
+entry.typed > text { outline: none; box-shadow: none; caret-color: var(--bx-accent); }
+entry.typed > text > placeholder { color: var(--bx-quiet); opacity: 1; }
+.answer { padding: 0 8px; min-height: 55px; font-size: 29px; font-weight: 700; font-feature-settings: "tnum"; }
+.answer.waits { color: var(--bx-quiet); font-weight: 400; }
+.why { padding: 0 8px; min-height: 18px; color: var(--bx-quiet); font-size: 13px; }
+
+/* Every key is at least 55 wide and 44 high, and grows with the window. */
+button.key {
+  min-width: 55px; min-height: 34px; padding: 5px; border: 1px solid transparent; border-radius: 13px;
+  box-shadow: none; background: var(--bx-card); color: var(--bx-text); font-size: 21px; font-weight: 500;
+  font-feature-settings: "tnum";
+}
+button.key.digit { background: var(--bx-raised); }
+button.key.between { color: var(--bx-accent); font-weight: 600; }
+button.key.equals { background: var(--bx-accent); color: var(--bx-ink); font-weight: 700; }
+button.key:hover { border-color: var(--bx-edge); }
+button.key:active { border-color: var(--bx-accent); box-shadow: inset 0 0 0 1px var(--bx-accent); }
+button.key:focus-visible { outline: 2px solid var(--bx-text); outline-offset: 2px; }
+button.key.equals:active { border-color: var(--bx-ink); box-shadow: inset 0 0 0 1px var(--bx-ink); }
+
+button.sum {
+  min-height: 34px; padding: 5px 8px; border: none; border-radius: 8px; box-shadow: none;
+  background: none; color: var(--bx-text); font-size: 18px; font-weight: 400;
+}
+button.sum:hover, button.sum:active { background: var(--bx-raised); }
+button.sum:focus-visible { outline: 2px solid var(--bx-text); outline-offset: -2px; }
+
+.units dropdown > button {
+  min-height: 34px; padding: 5px 13px; border: 1px solid var(--bx-edge); border-radius: 8px; box-shadow: none;
+  background: var(--bx-raised); color: var(--bx-text); font-size: 13px; font-weight: 500;
+}
+.units dropdown > button:focus-visible { outline: 2px solid var(--bx-text); outline-offset: 2px; }
+.units dropdown > popover > contents {
+  padding: 5px; border: 1px solid var(--bx-edge); border-radius: 13px; background: var(--bx-card); color: var(--bx-text);
+}
+.units dropdown > popover row { min-height: 34px; padding: 5px 8px; border-radius: 8px; color: var(--bx-text); }
+.units dropdown > popover row:hover, .units dropdown > popover row:selected { background: var(--bx-raised); }

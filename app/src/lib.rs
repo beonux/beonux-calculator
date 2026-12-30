@@ -1,0 +1,31 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+//! The window of Beonux Calculator.
+
+#![forbid(unsafe_code)]
+#![warn(missing_docs)]
+
+mod keys;
+mod past;
+mod units;
+mod window;
+mod words;
+
+use gtk::glib;
+use gtk::prelude::*;
+
+/// The app, ready to run.
+#[must_use]
+pub fn app() -> gtk::Application {
+    let app = gtk::Application::builder()
+        .application_id("org.beonux.Calculator")
+        .build();
+    app.connect_startup(|app| {
+        glib::set_application_name(&words::say("Calculator"));
+        beonux_look::style::install(include_str!("style.css"));
+        for (action, keys) in window::KEYS {
+            app.set_accels_for_action(action, keys);
+        }
+    });
+    app.connect_activate(window::Window::present);
+    app
+}

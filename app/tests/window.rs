@@ -1,0 +1,273 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+//! The app as a person uses it, in a real GTK on a screen that nobody sees.
+
+#![forbid(unsafe_code)]
+#![warn(missing_docs)]
+#![cfg_attr(not(target_os = "linux"), allow(missing_docs))]
+
+#[cfg(not(target_os = "linux"))]
+fn main() {}
+
+#[cfg(target_os = "linux")]
+fn main() {
+    linux::main();
+}
+
+#[cfg(target_os = "linux")]
+mod linux {
+    use std::time::{Duration, Instant};
+
+    use gtk::prelude::*;
+    use gtk::{gio, glib};
+
+    type Try = fn(&Seen);
+
+    pub fn main() {
+        let work = glib::MainContext::default();
+        let _owner = work.acquire().unwrap();
+        let app = beonux_calculator::app();
+        app.set_flags(app.flags() | gio::ApplicationFlags::NON_UNIQUE);
+        app.register(gio::Cancellable::NONE).unwrap();
+        let tries: [(&str, Try); 10] = [
+            ("the keys on the screen work out a sum", keys),
+            ("every button has room for a finger", room_for_a_finger),
+            ("what is typed and pasted goes to the same place", typed),
+            ("an answer goes on in the next sum", goes_on),
+            ("a sum without an answer says why", why),
+            ("a number becomes another unit", units),
+            ("earlier sums come back and can be forgotten", past),
+            ("the answer can be copied", copy),
+            ("a longer answer still fits into the window", long),
+            ("the row with brackets comes and goes", more),
+        ];
+        for (name, attempt) in tries {
+            app.activate();
+            let seen = Seen(app.windows().remove(0));
+            until("the window has its size", || seen.0.width() > 0);
+            attempt(&seen);
+            seen.0.close();
+            until("the window is closed", || app.windows().is_empty());
+            println!("ok    {name}");
+        }
+        program();
+        println!("ok    the program itself starts");
+    }
+
+    /// Let GTK work until this holds.
+    fn until(what: &str, holds: impl Fn() -> bool) {
+        let end = Instant::now() + Duration::from_secs(20);
+        while !holds() {
+            assert!(Instant::now() < end, "still not: {what}");
+            glib::MainContext::default().iteration(false);
+            std::thread::sleep(Duration::from_millis(1));
+        }
+    }
+
+    /// Everything in a widget that is seen.
+    fn all(inside: &gtk::Widget) -> Vec<gtk::Widget> {
+        let mut found = vec![inside.clone()];
+        let mut child = inside.first_child();
+        while let Some(widget) = child {
+            if widget.is_child_visible() && widget.is_visible() {
+                found.extend(all(&widget));
+            }
+            child = widget.next_sibling();
+        }
+        found
+    }
+
+    struct Seen(gtk::Window);
+
+    impl Seen {
+        fn parts<T: IsA<gtk::Widget>>(&self) -> Vec<T> {
+            let parts = all(self.0.upcast_ref()).into_iter();
+            parts.filter_map(|part| part.downcast().ok()).collect()
+        }
+
+        fn sum(&self) -> gtk::Entry {
+            self.parts::<gtk::Entry>().remove(0)
+        }
+
+        fn label(&self, class: &str) -> gtk::Label {
+            let mut labels = self.parts::<gtk::Label>().into_iter();
+            labels.find(|label| label.has_css_class(class)).unwrap()
+        }
+
+        fn answer(&self) -> String {
+            self.label("answer").label().into()
+        }
+
+        /// Press these keys on the screen, by what they show or by their name.
+        fn press(&self, names: &str) {
+            for name in names.split(' ') {
+                let mut buttons = self.parts::<gtk::Button>().into_iter();
+                let named = |button: &gtk::Button| {
+                    let shown = button.label().is_some_and(|text| text == name);
+                    shown || button.tooltip_text().is_some_and(|text| text == name.replace('_', " "))
+                };
+                buttons
+                    .find(named)
+                    .unwrap_or_else(|| panic!("no key {name}"))
+                    .emit_clicked();
+            }
+        }
+
+        /// Type or paste this where the cursor is.
+        fn write(&self, text: &str) {
+            let sum = self.sum();
+            let mut place = sum.position();
+            sum.insert_text(text, &mut place);
+            // As GTK does after each key of a real keyboard.
+            sum.set_position(place);
+        }
+
+        fn act(&self, name: &str) {
+            WidgetExt::activate_action(&self.0, &format!("win.{name}"), None).unwrap();
+        }
+    }
+
+    fn keys(seen: &Seen) {
+        assert_eq!(seen.answer(), "0");
+        seen.press("1 2 . 5 × 4 =");
+        assert_eq!((seen.sum().text().as_str(), seen.answer().as_str()), ("12.5×4", "50"));
+        seen.press("C");
+        assert_eq!((seen.sum().text().as_str(), seen.answer().as_str()), ("", "0"));
+        seen.press("7 8 Delete ± + 1 0 %");
+        assert_eq!((seen.sum().text().as_str(), seen.answer().as_str()), ("−7+10%", "−7.7"));
+    }
+
+    fn room_for_a_finger(seen: &Seen) {
+        ["more", "units"].iter().for_each(|name| seen.act(name));
+        until("all rows have their size", || {
+            seen.parts::<gtk::Button>().iter().all(|button| button.width() > 0)
+        });
+        let buttons = seen.parts::<gtk::Button>();
+        assert!(buttons.len() > 24, "{}", buttons.len());
+        for button in buttons {
+            let place = button.compute_bounds(&seen.0).unwrap();
+            assert!(place.width() >= 44.0 && place.height() >= 44.0, "{button:?}: {place:?}");
+            assert!(
+                place.x() + place.width() <= seen.0.width() as f32,
+                "{button:?} is cut off"
+            );
+        }
+        assert!(
+            seen.0.width() <= 377 && seen.0.height() <= 610,
+            "it keeps the golden size"
+        );
+    }
+
+    fn typed(seen: &Seen) {
+        "2*(3+4)".chars().for_each(|sign| seen.write(&sign.to_string()));
+        assert_eq!((seen.sum().text().as_str(), seen.answer().as_str()), ("2×(3+4)", "14"));
+        assert_eq!(seen.sum().position(), 7);
+        seen.sum().set_position(1);
+        seen.press("0");
+        assert_eq!((seen.sum().text().as_str(), seen.sum().position()), ("20×(3+4)", 2));
+        seen.sum().delete_text(0, 1);
+        assert_eq!((seen.sum().text().as_str(), seen.answer().as_str()), ("0×(3+4)", "0"));
+        seen.sum().emit_activate();
+        seen.write("1,000+1\n");
+        assert_eq!(
+            (seen.sum().text().as_str(), seen.answer().as_str()),
+            ("1,000+1", "1,001")
+        );
+    }
+
+    fn goes_on(seen: &Seen) {
+        seen.press("1 ÷ 3 =");
+        assert_eq!(seen.answer(), "≈ 0.333333333333333");
+        seen.press("× 3 =");
+        assert_eq!((seen.sum().text().as_str(), seen.answer().as_str()), ("(1÷3)×3", "1"));
+        seen.press("9");
+        assert_eq!((seen.sum().text().as_str(), seen.answer().as_str()), ("9", "9"));
+    }
+
+    fn why(seen: &Seen) {
+        seen.press("=");
+        assert_eq!(seen.label("why").label(), "", "nothing was asked yet");
+        seen.press("5 +");
+        assert_eq!((seen.answer().as_str(), seen.label("why").label().as_str()), ("5", ""));
+        assert!(seen.label("answer").has_css_class("waits"));
+        seen.press("=");
+        assert_eq!(seen.label("why").label(), "Something is still missing.");
+        seen.press("2 ÷ 0");
+        assert_eq!(seen.label("why").label(), "Nothing can be divided by zero.");
+        seen.press("Delete 4");
+        assert_eq!(
+            (seen.answer().as_str(), seen.label("why").label().as_str()),
+            ("5.5", "")
+        );
+        assert!(!seen.label("answer").has_css_class("waits"));
+    }
+
+    fn units(seen: &Seen) {
+        seen.act("units");
+        seen.press("2 . 5");
+        assert_eq!(seen.answer(), "0.0025", "metres in kilometres");
+        seen.press("Swap_both_units");
+        assert_eq!(seen.answer(), "2,500");
+        seen.parts::<gtk::DropDown>()[0].set_selected(2);
+        seen.press("C 0");
+        assert_eq!(seen.answer(), "−273.15", "kelvins in degrees Celsius");
+        seen.act("units");
+        assert_eq!(seen.answer(), "0", "without the lists it is only a number");
+    }
+
+    fn past(seen: &Seen) {
+        seen.press("2 + 3 = 4 × 5 =");
+        seen.act("past");
+        let sums = || {
+            let mut sums = seen.parts::<gtk::Button>();
+            sums.retain(|button| button.has_css_class("sum"));
+            sums
+        };
+        assert_eq!(sums().len(), 2);
+        sums()[1].emit_clicked();
+        until("the keys are back", || sums().is_empty());
+        assert_eq!((seen.sum().text().as_str(), seen.answer().as_str()), ("2+3", "5"));
+        seen.act("past");
+        seen.act("forget");
+        assert!(sums().is_empty());
+        let empty = "Your sums appear here until you close the window.";
+        assert!(seen.parts::<gtk::Label>().iter().any(|label| label.label() == empty));
+    }
+
+    fn copy(seen: &Seen) {
+        seen.press("2 ÷ 3");
+        seen.act("copy");
+        let text = glib::MainContext::default().block_on(seen.0.clipboard().read_text_future());
+        assert_eq!(text.unwrap().unwrap(), "0.666666666666667");
+        seen.act("clear");
+        assert_eq!(seen.answer(), "0");
+    }
+
+    fn long(seen: &Seen) {
+        seen.write("1234567890123456789012345678901234567890-1");
+        assert_eq!(seen.answer().replace(',', "").len(), 40);
+        until("the window has the answer", || seen.label("answer").height() > 55);
+        assert!(seen.0.width() <= 377, "{}", seen.0.width());
+    }
+
+    fn more(seen: &Seen) {
+        let keys = || seen.parts::<gtk::Button>().len();
+        let few = keys();
+        seen.act("more");
+        assert_eq!(keys(), few + 4);
+        seen.press("√ ( 9 ) = xʸ 2");
+        assert_eq!((seen.sum().text().as_str(), seen.answer().as_str()), ("3^2", "9"));
+        seen.act("more");
+        assert_eq!(keys(), few);
+    }
+
+    /// Started as the desktop starts it, it lives until it is stopped.
+    fn program() {
+        let mut program = std::process::Command::new(env!("CARGO_BIN_EXE_beonux-calculator"))
+            .spawn()
+            .unwrap();
+        std::thread::sleep(Duration::from_secs(1));
+        assert!(program.try_wait().unwrap().is_none(), "it has ended by itself");
+        program.kill().unwrap();
+        program.wait().unwrap();
+    }
+}
