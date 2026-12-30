@@ -2,6 +2,7 @@
 
 ## [0.0.1] - Unreleased
 
+- Going on with an answer closes the brackets that were still open: `1-(5` and then `× 3` is −12.
 - Buttons, fields, choices and switches are the ones that all apps of Beonux share, as `docs/CONTROLS.md` of beonux-common says.
 - `beonux-calculator sum "12.5 * 4"` prints the answer without a window. The top bar of Beonux asks this way.
 - A calculator for whole sums, with exact answers, 75 units, the earlier sums of the window, and keys for mouse, touch and
