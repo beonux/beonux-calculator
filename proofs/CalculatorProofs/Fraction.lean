@@ -24,14 +24,14 @@ theorem plus_is_the_sum (x y : Bool) (a b : Nat) :
     signed (plus x y a b).1 (plus x y a b).2 = signed x a + signed y b := by
   cases x <;> cases y <;> simp only [plus, signed]
   · omega
-  · split <;> simp only [signed] <;> omega
-  · split <;> simp only [signed] <;> omega
+  · split <;> omega
+  · split <;> omega
   · omega
 
 /-- The sign in `Fraction::times`. -/
 theorem times_is_the_product (x y : Bool) (a b : Nat) :
     signed (x != y) (a * b) = signed x a * signed y b := by
-  cases x <;> cases y <;> simp [signed]
+  cases x <;> cases y <;> simp [signed, Int.neg_mul, Int.mul_neg]
 
 /-- `Fraction::new` divides top and bottom by what they share. The number stays the same. -/
 theorem lowest_terms_keep_the_number {top bottom shared : Nat} (some_share : 0 < shared)
@@ -44,7 +44,8 @@ theorem lowest_terms_keep_the_number {top bottom shared : Nat} (some_share : 0 <
 
 /-- Afterwards they share nothing, so two equal numbers are written the same way. -/
 theorem lowest_terms_share_nothing (top bottom : Nat) (h : 0 < bottom) :
-    Nat.gcd (top / Nat.gcd top bottom) (bottom / Nat.gcd top bottom) = 1 :=
-  Nat.gcd_div_gcd_div_gcd (Nat.gcd_pos_of_pos_right top h)
+    Nat.gcd (top / Nat.gcd top bottom) (bottom / Nat.gcd top bottom) = 1 := by
+  rw [Nat.gcd_div (Nat.gcd_dvd_left top bottom) (Nat.gcd_dvd_right top bottom)]
+  exact Nat.div_self (Nat.gcd_pos_of_pos_right top h)
 
 end Calculator
