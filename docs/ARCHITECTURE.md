@@ -45,8 +45,9 @@ Figure 1. The way of a key. The window hands it to the arithmetic, and shows wha
 | :--- | :--- | :--- |
 | Tests of the arithmetic | Sums with answers from school, every unit into every other and back | [core/tests](../core/tests) |
 | Tests of the window | What a person does, by keys on the screen and by typing | [app/tests](../app/tests) |
+| Lean | A sum and a product are exact whatever the signs are, and lowest terms keep the number | [proofs](../proofs/CalculatorProofs) |
 | Fuzzing | Random sums in three languages: an answer that is typed again has the same value | [fuzz](../fuzz) |
 | Benchmarks | A limit of time for each step | [core/benches](../core/benches) |
 | cargo-deny | Licences and advisories of the packages | [deny.toml](../deny.toml) |
 
-There are no proofs yet.
+A Lean proof is about the rule as written in Lean, by hand from the code. Tests show that the Rust code does the same.
