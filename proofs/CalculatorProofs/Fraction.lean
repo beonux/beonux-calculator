@@ -22,11 +22,7 @@ def plus : Bool → Bool → Nat → Nat → Bool × Nat
 /-- It is the sum, whatever the signs are. No subtraction goes below zero on the way. -/
 theorem plus_is_the_sum (x y : Bool) (a b : Nat) :
     signed (plus x y a b).1 (plus x y a b).2 = signed x a + signed y b := by
-  cases x <;> cases y <;> simp only [plus, signed]
-  · omega
-  · split <;> omega
-  · split <;> omega
-  · omega
+  cases x <;> cases y <;> by_cases h : b ≤ a <;> simp only [plus, signed, h, ↓reduceIte] <;> omega
 
 /-- The sign in `Fraction::times`. -/
 theorem times_is_the_product (x y : Bool) (a b : Nat) :
