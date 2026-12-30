@@ -101,7 +101,10 @@ mod tests {
         KINDS.iter().for_each(|(_, name)| line(name));
         crate::keys::NAMES.iter().for_each(|(_, name)| line(name));
         UNITS.iter().for_each(|one| line(&unit(one.key)));
-        assert_eq!(french.say("“a” does not fit here."), "« a » n’a pas sa place ici.");
+        assert_eq!(
+            french.say("“a” does not fit here."),
+            "«\u{a0}a\u{a0}» n’a pas sa place ici."
+        );
         let entry = include_str!("../../share/org.beonux.Calculator.desktop");
         assert!(entry.contains(&format!("\nName[fr]={}\n", french.say("Calculator"))));
     }
