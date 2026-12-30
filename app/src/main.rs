@@ -8,5 +8,17 @@ use gtk::glib;
 use gtk::prelude::*;
 
 fn main() -> glib::ExitCode {
-    beonux_calculator::app().run()
+    let words: Vec<String> = std::env::args().skip(1).collect();
+    match beonux_calculator::told(&words) {
+        // The top bar asks for an answer. No window opens.
+        Some(Ok(answer)) => {
+            println!("{answer}");
+            glib::ExitCode::SUCCESS
+        }
+        Some(Err(why)) => {
+            eprintln!("{why}");
+            glib::ExitCode::FAILURE
+        }
+        None => beonux_calculator::app().run(),
+    }
 }

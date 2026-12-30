@@ -6,12 +6,15 @@
 
 mod keys;
 mod past;
+mod tell;
 mod units;
 mod window;
 mod words;
 
 use gtk::glib;
 use gtk::prelude::*;
+
+pub use tell::told;
 
 /// The app, ready to run.
 #[must_use]
