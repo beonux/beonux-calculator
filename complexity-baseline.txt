@@ -1,0 +1,11 @@
+# Functions and files over a limit of the standard. This list may only shrink.
+app/src/window.rs::add_actions cyclomatic=11
+app/src/window.rs::listen cyclomatic=11
+app/src/window.rs::present sloc=69
+core/src/read.rs::digits cognitive=18 cyclomatic=16 halstead=31.8966
+core/src/read.rs::number cyclomatic=18
+core/src/show.rs::rounded halstead=39.7222
+core/src/typed.rs::other_side halstead=37.7857
+core/src/whole.rs::guess halstead=47.7647
+core/src/whole.rs::split halstead=37.0526
+scripts/check_unsafe.py::main cyclomatic=13
