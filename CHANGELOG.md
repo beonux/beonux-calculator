@@ -10,6 +10,7 @@
 
 ### Changes
 
+- A release has its list of parts as CycloneDX too, beside SPDX. Tests hold the text of a release, both lists and the form of the pages.
 - [COMPARISON.md](docs/COMPARISON.md) has the steps for people who come from another calculator, and from bc.
 - Every function is within the limits of the standards: 10 known places over one are gone. The division of long numbers
   is in smaller steps.

@@ -6,7 +6,7 @@ This page is for the maintainers of a distribution. Calculator has no release ye
 
 ## Licence
 
-The app is under `GPL-3.0-or-later`, the scripts under the licence that each of them names. `reuse lint` passes. The programs contain Rust crates of others: the list of parts beside each release (`beonux-calculator-VERSION.spdx.json`) names each one with its licence and checksum. `deny.toml` says which licences may come in.
+The app is under `GPL-3.0-or-later`, the scripts under the licence that each of them names. `reuse lint` passes. The programs contain Rust crates of others: the list of parts beside each release (`beonux-calculator-VERSION.spdx.json`, and the same as CycloneDX in `beonux-calculator-VERSION.cdx.json`) names each one with its licence and checksum. `deny.toml` says which licences may come in.
 
 ## What It Needs
 
