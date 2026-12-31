@@ -59,7 +59,7 @@
 
 ## Install
 
-**In preparation.** There is no package yet, and no Beonux image has the app. You can build it on Linux:
+**In preparation.** The app is part of the Beonux image, which has no release yet, and there is no package for other systems. You can build it on Linux:
 
 ```sh
 git clone --branch feat/v0.0.1 https://github.com/beonux/beonux-calculator.git
@@ -140,7 +140,7 @@ Start with the [Beonux website](https://beonux.com/) for a tour of the desktop, 
 | Numbers | Points, commas and gaps as your region writes them | Works in the tests |
 | Hands | Mouse, touch and keyboard, each key at least 44 by 44 pixels | Works in the tests |
 | Languages | English and French | Works in the tests |
-| In Beonux | From the launcher and the top bar | Not yet: no Beonux image has the app |
+| In Beonux | From the launcher and the top bar | Works in the test images |
 
 ---
 
