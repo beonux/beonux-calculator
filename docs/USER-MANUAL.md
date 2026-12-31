@@ -6,7 +6,7 @@ Type a whole sum and read the answer while you type.
 
 ## A sum
 
-`(1250 × 1.2 + 7) ÷ 3` can be typed as it stands, or pressed on the screen. `*` and `/` on the keyboard become `×` and `÷`. Enter or `=` ends the sum.
+`(1250 × 1.2 + 7) ÷ 3` goes in as it stands, from the keyboard or from the keys on the screen. `*` and `/` on the keyboard become `×` and `÷`. Enter or `=` ends the sum.
 
 After that, a number begins a new sum, and a sign such as `+` goes on with the answer.
 
@@ -23,11 +23,11 @@ After that, a number begins a new sum, and a sign such as `+` goes on with the a
 
 Calculator does not round on the way. `1 ÷ 3 × 3` is 1. An answer that is too long for the window begins with `≈`. The next sum still goes on with the exact number.
 
-Only a root that never ends is rounded, after 40 digits.
+Only a root that never ends stops, after 40 digits.
 
 ## Points and commas
 
-Numbers are read and written as your region does it: `1,000` is a thousand in English and one in French. Where a point or comma could mean two things, Calculator does not guess. It says that the sign does not fit.
+Calculator reads and writes numbers as your region does it: `1,000` is a thousand in English and one in French. Where a point or comma could mean two things, Calculator does not guess. It says that the sign does not fit.
 
 ## More keys
 
@@ -35,9 +35,18 @@ The button in the bar, or Ctrl and K, shows the keys for brackets, root and powe
 
 ## Units
 
-Press the button for units, or Ctrl and U. Choose what is measured, and the two units. The answer is turned from the first into the second, and the button between them swaps them.
+Press the button for units, or Ctrl and U. Choose the kind, such as length, and the two units. The answer goes from the first into the second. The button between them swaps them.
 
-There are 75 units of 12 kinds: length, weight, temperature, volume, area, speed, time, data, energy, power, pressure and force. There is no money, as Calculator never asks the internet for a rate.
+There are 75 units of 12 kinds:
+
+- length, area and volume
+- weight, force and pressure
+- time and speed
+- energy and power
+- temperature
+- data
+
+There is no money, as Calculator never asks the internet for a rate.
 
 ## Earlier sums
 
@@ -69,4 +78,4 @@ Ctrl and H shows the sums of this window. Press one to use it again. They are go
 
 ## In a terminal
 
-`beonux-calculator sum "12.5 * 4"` writes the answer and opens no window. An answer that was rounded begins with `≈` here too. The program ends with 0, or with 1 and the reason when there is no answer.
+`beonux-calculator sum "12.5 * 4"` writes the answer and opens no window. An answer that is not exact begins with `≈` here too. The program ends with 0, or with 1 and the reason when there is no answer.
