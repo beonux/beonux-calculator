@@ -1,0 +1,54 @@
+.\" SPDX-FileCopyrightText: 2026 Sebastien Rousseau and Beonux contributors
+.\" SPDX-License-Identifier: GPL-3.0-or-later
+.TH BEONUX-CALCULATOR 1 2026-12-31 "beonux-calculator 0.0.1" "User Commands"
+.SH NAME
+beonux-calculator \- work out a sum
+.SH SYNOPSIS
+.B beonux-calculator
+.RI [ OPTION ]
+.br
+.B beonux-calculator sum
+.I TEXT
+.SH DESCRIPTION
+Calculator opens a window in which a person types a whole sum and reads the answer meanwhile.
+It works with exact fractions.
+An answer that had to be rounded begins with the sign for "about".
+.SH COMMANDS
+.TP
+.BI "sum " TEXT
+Write the answer to this sum, and open no window.
+The signs * and / may stand for times and divided by.
+.SH OPTIONS
+.TP
+.BR \-h ", " \-\-help
+Show the options.
+.TP
+.B \-\-help\-all
+Show all options.
+.TP
+.B \-\-help\-gapplication
+Show the options that GTK adds.
+.TP
+.B \-\-gapplication\-service
+Wait without a window.
+This is for the session bus.
+.SH ENVIRONMENT
+.TP
+.BR LC_ALL ", " LC_MESSAGES ", " LANG
+The first one that is set chooses English or French, and how numbers are written.
+.SH EXIT STATUS
+.TP
+.B 0
+There is an answer, or the last window was closed.
+.TP
+.B 1
+There is no answer, and the reason was written as an error, or an option is not known.
+.SH EXAMPLES
+.nf
+beonux-calculator sum "12.5 * 4"
+beonux-calculator sum "200 + 10%"
+.fi
+.SH REPORTING BUGS
+https://github.com/beonux/beonux-calculator/issues
+.SH SEE ALSO
+The user manual: https://github.com/beonux/beonux-calculator/blob/main/docs/USER-MANUAL.md

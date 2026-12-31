@@ -2,7 +2,7 @@
 
 # For those who package Calculator
 
-This page is for the maintainers of a distribution. Calculator has no release yet, and nobody packages it but [beonux-core](https://github.com/beonux/beonux-core/blob/main/packages/beonux-calculator/PKGBUILD), whose recipe you may copy.
+This page is for the maintainers of a distribution. Calculator has no release yet, and nobody packages it but Beonux itself. [`pkg/`](../pkg/) has a recipe for Arch and one for Debian and Ubuntu.
 
 ## Licence
 
@@ -34,8 +34,10 @@ make install DESTDIR="$PWD/package" PREFIX=/usr
 | :--- | :--- |
 | `PREFIX/bin/beonux-calculator` | the program |
 | `PREFIX/share/applications/org.beonux.Calculator.desktop` | the entry for the launcher |
+| `PREFIX/share/man/man1/beonux-calculator.1` | the manual page |
+| `PREFIX/share/licenses/beonux-calculator/` | the licences |
 
-`make uninstall` takes the same `DESTDIR` and `PREFIX`, and removes exactly these. The app writes no file and needs no network, no service and no right of its own.
+`make uninstall` takes the same `DESTDIR` and `PREFIX`, and removes exactly these. `make verify-install` tries both and compares the files with this list. The app writes no file and needs no network, no service and no right of its own.
 
 ## Tests
 

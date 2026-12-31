@@ -12,6 +12,7 @@ use gtk::{gio, glib};
 
 use crate::keys::{Key, Keys};
 use crate::past::Past;
+use crate::tell::shown;
 use crate::units::Units;
 use crate::words::{reason, say, signs};
 
@@ -218,8 +219,7 @@ impl Window {
         self.why.set_label("");
         match answer {
             Ok(answer) => {
-                let about = if answer.rounded { "≈ " } else { "" };
-                self.answer.set_label(&format!("{about}{}", answer.text));
+                self.answer.set_label(&shown(&answer));
                 self.answer.remove_css_class("waits");
             }
             Err(Fault::Unfinished) => {

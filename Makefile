@@ -1,4 +1,4 @@
-.PHONY: app install uninstall check window test bench fuzz coverage lean complexity dependencies
+.PHONY: app install uninstall check window test bench fuzz coverage lean complexity dependencies quick verify-install
 
 DESTDIR ?=
 PREFIX ?= /usr
@@ -9,10 +9,31 @@ app:
 install: app
 	@install -Dm0755 target/release/beonux-calculator "$(DESTDIR)$(PREFIX)/bin/beonux-calculator"
 	@install -Dm0644 share/org.beonux.Calculator.desktop "$(DESTDIR)$(PREFIX)/share/applications/org.beonux.Calculator.desktop"
+	@install -Dm0644 man/beonux-calculator.1 "$(DESTDIR)$(PREFIX)/share/man/man1/beonux-calculator.1"
+	@install -Dm0644 -t "$(DESTDIR)$(PREFIX)/share/licenses/beonux-calculator" LICENSES/GPL-3.0-or-later.txt LICENSES/MIT.txt LICENSES/Apache-2.0.txt
 
 uninstall:
 	@rm -f "$(DESTDIR)$(PREFIX)/bin/beonux-calculator" \
-		"$(DESTDIR)$(PREFIX)/share/applications/org.beonux.Calculator.desktop"
+		"$(DESTDIR)$(PREFIX)/share/applications/org.beonux.Calculator.desktop" \
+		"$(DESTDIR)$(PREFIX)/share/man/man1/beonux-calculator.1"
+	@rm -rf "$(DESTDIR)$(PREFIX)/share/licenses/beonux-calculator"
+
+# What is installed, the manual page against the help of the program, and that nothing is left behind.
+verify-install:
+	@rm -rf target/stage
+	@$(MAKE) --no-print-directory install DESTDIR="$(CURDIR)/target/stage" PREFIX=/usr
+	@python3 -I scripts/check_install.py target/stage
+	@python3 -I scripts/check_manual.py man/beonux-calculator.1 target/stage/usr/bin/beonux-calculator --help-all
+	@$(MAKE) --no-print-directory uninstall DESTDIR="$(CURDIR)/target/stage" PREFIX=/usr
+	@python3 -I scripts/check_install.py target/stage --gone
+
+# What takes a second, before each commit.
+quick:
+	@cargo fmt --all --check
+	@python3 scripts/check_names.py
+	@python3 -I scripts/check_links.py
+	@python3 -I scripts/check_versions.py
+	@python3 -I scripts/dependency_check.py
 
 check: dependencies
 	@python3 scripts/check_names.py

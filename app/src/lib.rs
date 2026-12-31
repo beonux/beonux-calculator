@@ -22,6 +22,9 @@ pub fn app() -> gtk::Application {
     let app = gtk::Application::builder()
         .application_id("org.beonux.Calculator")
         .build();
+    app.set_option_context_summary(Some(
+        "  beonux-calculator sum TEXT   Write the answer to this sum, without a window",
+    ));
     app.connect_startup(|app| {
         glib::set_application_name(&words::say("Calculator"));
         beonux_look::style::install(include_str!("style.css"));
