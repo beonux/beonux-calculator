@@ -109,14 +109,10 @@ impl Typed {
     /// Put the number before the place on the other side of zero, or bring it back.
     pub fn other_side(&mut self) {
         self.done = false;
-        let of_a_number = |sign: &char| sign.is_ascii_digit() || *sign == self.signs.gap || ".,".contains(*sign);
-        let digits = self.text[..self.place]
-            .iter()
-            .rev()
-            .take_while(|sign| of_a_number(sign));
-        let start = self.place - digits.count();
+        let start = self.start_of_the_number();
+        let is_below = matches!(self.text[..start], [.., '−']);
         let before = self.text[..start].iter().rev().nth(1);
-        let is_below = start > 0 && self.text[start - 1] == '−' && before.is_none_or(|sign| BEFORE.contains(*sign));
+        let is_below = is_below && before.is_none_or(|sign| BEFORE.contains(*sign));
         if is_below {
             self.text.remove(start - 1);
             self.place -= 1;
@@ -124,6 +120,13 @@ impl Typed {
             self.text.insert(start, '−');
             self.place += 1;
         }
+    }
+
+    /// Where the number begins that the cursor stands in or behind.
+    fn start_of_the_number(&self) -> usize {
+        let of_a_number = |sign: &&char| sign.is_ascii_digit() || **sign == self.signs.gap || ".,".contains(**sign);
+        let before = self.text[..self.place].iter().rev();
+        self.place - before.take_while(of_a_number).count()
     }
 
     /// The answer, turned from one unit into another when both are given.

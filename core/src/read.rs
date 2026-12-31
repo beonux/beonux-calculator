@@ -55,6 +55,44 @@ pub fn work_out(typed: &str, signs: Signs) -> Result<Fraction, Fault> {
     }
 }
 
+/// The digits of a number, as far as they were read.
+#[derive(Default)]
+struct Digits {
+    all: Vec<u32>,
+    point: bool,
+    /// How many of them stand behind the point.
+    behind: u32,
+    /// How many stand together: at a gap no more than three, and then exactly three.
+    together: u32,
+    gaps: bool,
+}
+
+impl Digits {
+    fn may_have_a_gap(&self) -> bool {
+        let fits = self.together == 3 || (!self.gaps && (1..3).contains(&self.together));
+        fits && !self.point
+    }
+
+    /// Take a digit or the point. False when the sign is neither, and a fault when it is a second point.
+    fn take(&mut self, sign: char) -> Result<bool, Fault> {
+        let digit = sign.to_digit(10);
+        if digit.is_none() {
+            if !".,".contains(sign) {
+                return Ok(false);
+            }
+            if self.point {
+                return Err(Fault::Strange(sign));
+            }
+            self.point = true;
+        } else {
+            self.behind += u32::from(self.point);
+        }
+        self.together += 1;
+        self.all.extend(digit);
+        Ok(true)
+    }
+}
+
 impl Reader<'_> {
     /// The next sign that is not a space, without taking it.
     fn next(&mut self) -> Option<char> {
@@ -156,31 +194,35 @@ impl Reader<'_> {
 
     fn number(&mut self) -> Result<Fraction, Fault> {
         match self.next().ok_or(Fault::Unfinished)? {
-            '(' => {
-                self.rest.next();
-                self.deeper()?;
-                let inside = self.sum()?;
-                self.deep -= 1;
-                // A bracket at the very end may stay open: everybody knows where it closes.
-                match self.take(")") {
-                    None if self.next().is_some() => Err(Fault::Unfinished),
-                    _ => Ok(inside),
-                }
-            }
-            '√' => {
-                self.rest.next();
-                self.deeper()?;
-                let under = self.signed_number()?;
-                self.deep -= 1;
-                if under.below_zero {
-                    return Err(Fault::RootBelowZero);
-                }
-                under.root().ok_or(Fault::TooLong)
-            }
+            '(' => self.bracket(),
+            '√' => self.root(),
             sign if sign.is_ascii_digit() || ".,".contains(sign) => self.digits(),
             sign if "+*×·/÷:%²^)".contains(sign) => Err(Fault::Unfinished),
             sign => Err(Fault::Strange(sign)),
         }
+    }
+
+    fn bracket(&mut self) -> Result<Fraction, Fault> {
+        self.rest.next();
+        self.deeper()?;
+        let inside = self.sum()?;
+        self.deep -= 1;
+        // A bracket at the very end may stay open: everybody knows where it closes.
+        match self.take(")") {
+            None if self.next().is_some() => Err(Fault::Unfinished),
+            _ => Ok(inside),
+        }
+    }
+
+    fn root(&mut self) -> Result<Fraction, Fault> {
+        self.rest.next();
+        self.deeper()?;
+        let under = self.signed_number()?;
+        self.deep -= 1;
+        if under.below_zero {
+            return Err(Fault::RootBelowZero);
+        }
+        under.root().ok_or(Fault::TooLong)
     }
 
     fn signed_number(&mut self) -> Result<Fraction, Fault> {
@@ -191,41 +233,26 @@ impl Reader<'_> {
     }
 
     fn digits(&mut self) -> Result<Fraction, Fault> {
-        let (mut digits, mut behind, mut point) = (Vec::new(), 0, None);
-        // How many digits stand together: at a gap no more than three, and then exactly three.
-        let (mut together, mut gaps) = (0, false);
+        let mut number = Digits::default();
         while let Some(&sign) = self.rest.peek() {
             if self.is_gap(sign) {
-                let fits = together == 3 || (!gaps && (1..3).contains(&together));
-                if point.is_none() && fits && self.three_follow() {
-                    self.rest.next();
-                    (together, gaps) = (0, true);
-                    continue;
+                if !(number.may_have_a_gap() && self.three_follow()) {
+                    // A space ends the number. A point or a comma in a wrong place could mean two things.
+                    if sign.is_whitespace() {
+                        break;
+                    }
+                    return Err(Fault::Strange(sign));
                 }
-                // A space ends the number. A point or a comma in a wrong place could mean two things.
-                if sign.is_whitespace() {
-                    break;
-                }
-                return Err(Fault::Strange(sign));
-            }
-            if !sign.is_ascii_digit() && !".,".contains(sign) {
+                (number.together, number.gaps) = (0, true);
+            } else if !number.take(sign)? {
                 break;
             }
             self.rest.next();
-            together += 1;
-            match sign.to_digit(10) {
-                Some(digit) => {
-                    digits.push(digit);
-                    behind += u32::from(point.is_some());
-                }
-                None if point.is_none() => point = Some(sign),
-                None => return Err(Fault::Strange(sign)),
-            }
         }
-        if digits.is_empty() {
+        if number.all.is_empty() {
             return Err(Fault::Unfinished);
         }
-        Fraction::read(digits.into_iter(), behind).ok_or(Fault::TooLong)
+        Fraction::read(number.all.into_iter(), number.behind).ok_or(Fault::TooLong)
     }
 
     /// Any space does for a narrow one, which no keyboard has.

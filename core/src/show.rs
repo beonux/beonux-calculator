@@ -69,23 +69,8 @@ fn signed(number: &Fraction, text: &str) -> String {
 
 /// Its first digits, the power of ten of the very first one, and whether something was cut off.
 fn rounded(number: &Fraction, digits: usize) -> (String, i64, bool) {
-    let ten = |power: i64| Whole::from(10).to_the(power.unsigned_abs() as u32);
-    // The lengths tell the power of ten, or one more than it.
-    let mut power = number.top.digits().len() as i64 - number.bottom.digits().len() as i64;
-    let (mut kept, rest, bottom) = loop {
-        let shift = digits as i64 - 1 - power;
-        let (top, bottom) = if shift >= 0 {
-            (number.top.times(&ten(shift)), number.bottom.clone())
-        } else {
-            (number.top.clone(), number.bottom.times(&ten(shift)))
-        };
-        let (kept, rest) = top.split(&bottom);
-        let length = if kept.is_zero() { 0 } else { kept.digits().len() };
-        if length == digits {
-            break (kept, rest, bottom);
-        }
-        power -= 1;
-    };
+    let power = power_of_ten(number);
+    let (mut kept, rest, bottom) = shifted(number, digits as i64 - 1 - power);
     if rest.plus(&rest) >= bottom {
         kept = kept.plus(&Whole::from(1));
     }
@@ -93,6 +78,26 @@ fn rounded(number: &Fraction, digits: usize) -> (String, i64, bool) {
     // 9.96 with two digits is 10: one place more.
     let power = power + i64::from(text.len() > digits);
     (text, power, !rest.is_zero())
+}
+
+/// The place of its first digit: 0 for 1 to 9, 1 for 10 to 99, -1 for a tenth.
+fn power_of_ten(number: &Fraction) -> i64 {
+    // The lengths tell it, or one more than it.
+    let power = number.top.digits().len() as i64 - number.bottom.digits().len() as i64;
+    let is_smaller = shifted(number, -power).0.is_zero();
+    power - i64::from(is_smaller)
+}
+
+/// The whole part of a number times a power of ten, what is left, and by what that is divided.
+fn shifted(number: &Fraction, places: i64) -> (Whole, Whole, Whole) {
+    let ten = Whole::from(10).to_the(places.unsigned_abs() as u32);
+    let (top, bottom) = if places >= 0 {
+        (number.top.times(&ten), number.bottom.clone())
+    } else {
+        (number.top.clone(), number.bottom.times(&ten))
+    };
+    let (kept, rest) = top.split(&bottom);
+    (kept, rest, bottom)
 }
 
 fn plain(kept: &str, power: i64, signs: Signs) -> String {

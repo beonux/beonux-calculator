@@ -63,41 +63,19 @@ impl Window {
                 .placeholder_text("0")
                 .tooltip_text(say("Your sum"))
                 .build();
-            let line = |class| {
-                gtk::Label::builder()
-                    .css_classes([class])
-                    .xalign(1.0)
-                    .wrap(true)
-                    .wrap_mode(gtk::pango::WrapMode::WordChar)
-                    .build()
-            };
             let (answer, why) = (line("answer"), line("why"));
             // So it can be marked and copied in part.
             answer.set_selectable(true);
             answer.set_can_focus(false);
-            let body = gtk::Box::builder()
-                .orientation(gtk::Orientation::Vertical)
-                .spacing(5)
-                .css_classes(["body"])
-                .build();
-            for part in [sum.upcast_ref::<gtk::Widget>(), answer.upcast_ref(), why.upcast_ref()] {
-                body.append(part);
-            }
-            body.append(&units.all);
-            body.append(&past.all);
-            body.append(&keys.all);
-            let all = gtk::Box::new(gtk::Orientation::Vertical, 0);
-            all.append(&bar());
-            all.append(&body);
-            let window = gtk::ApplicationWindow::builder()
-                .application(app)
-                .title(say("Calculator"))
-                .default_width(SIZE.0)
-                .default_height(SIZE.1)
-                .decorated(false)
-                .child(&all)
-                .css_classes(["beonux"])
-                .build();
+            let parts: [&gtk::Widget; 6] = [
+                sum.upcast_ref(),
+                answer.upcast_ref(),
+                why.upcast_ref(),
+                units.all.upcast_ref(),
+                past.all.upcast_ref(),
+                keys.all.upcast_ref(),
+            ];
+            let window = framed(app, &parts);
             Self {
                 window,
                 typed: RefCell::new(Typed::new(signs())),
@@ -145,7 +123,11 @@ impl Window {
         let on = Rc::downgrade(self);
         self.sum
             .connect_activate(move |_| on.upgrade().iter().for_each(|this| this.press(Key::Equals)));
-        // "=" ends the sum too. It is not part of one.
+        self.hear_equals();
+    }
+
+    /// "=" ends the sum too. It is not part of one.
+    fn hear_equals(self: &Rc<Self>) {
         let on = Rc::downgrade(self);
         let hears = gtk::EventControllerKey::new();
         hears.set_propagation_phase(gtk::PropagationPhase::Capture);
@@ -236,32 +218,13 @@ impl Window {
     }
 
     fn add_actions(self: &Rc<Self>) {
-        let does: [(&str, Does); 3] = [
-            ("copy", |this| {
-                let text = this.answer.label();
-                this.window.clipboard().set_text(text.trim_start_matches("≈ "));
-            }),
-            ("clear", |this| this.press(Key::Clear)),
-            ("forget", |this| this.past.clear()),
-        ];
-        for (name, work) in does {
+        for (name, work) in DOES {
             let action = gio::SimpleAction::new(name, None);
             let on = Rc::downgrade(self);
             action.connect_activate(move |_, _| on.upgrade().iter().for_each(work));
             self.window.add_action(&action);
         }
-        let shows: [(&str, Shows); 3] = [
-            ("past", |this, on| {
-                this.past.all.set_visible(on);
-                this.keys.all.set_visible(!on);
-            }),
-            ("units", |this, on| {
-                this.units.all.set_visible(on);
-                this.show();
-            }),
-            ("more", |this, on| this.keys.more.set_visible(on)),
-        ];
-        for (name, work) in shows {
+        for (name, work) in SHOWS {
             let action = gio::SimpleAction::new_stateful(name, None, &false.to_variant());
             let on = Rc::downgrade(self);
             action.connect_change_state(move |action, state| {
@@ -315,4 +278,58 @@ fn menu() -> gtk::MenuButton {
             line("edit-delete-symbolic", &forget, "Ctrl Shift Del", "win.forget"),
         ],
     )
+}
+
+/// What an action does once.
+const DOES: [(&str, Does); 3] = [
+    ("copy", |this| {
+        let text = this.answer.label();
+        this.window.clipboard().set_text(text.trim_start_matches("≈ "));
+    }),
+    ("clear", |this| this.press(Key::Clear)),
+    ("forget", |this| this.past.clear()),
+];
+
+/// What an action shows and hides again.
+const SHOWS: [(&str, Shows); 3] = [
+    ("past", |this, on| {
+        this.past.all.set_visible(on);
+        this.keys.all.set_visible(!on);
+    }),
+    ("units", |this, on| {
+        this.units.all.set_visible(on);
+        this.show();
+    }),
+    ("more", |this, on| this.keys.more.set_visible(on)),
+];
+
+fn line(class: &str) -> gtk::Label {
+    gtk::Label::builder()
+        .css_classes([class])
+        .xalign(1.0)
+        .wrap(true)
+        .wrap_mode(gtk::pango::WrapMode::WordChar)
+        .build()
+}
+
+/// The window, with these parts below its bar.
+fn framed(app: &gtk::Application, parts: &[&gtk::Widget]) -> gtk::ApplicationWindow {
+    let body = gtk::Box::builder()
+        .orientation(gtk::Orientation::Vertical)
+        .spacing(5)
+        .css_classes(["body"])
+        .build();
+    parts.iter().for_each(|part| body.append(*part));
+    let all = gtk::Box::new(gtk::Orientation::Vertical, 0);
+    all.append(&bar());
+    all.append(&body);
+    gtk::ApplicationWindow::builder()
+        .application(app)
+        .title(say("Calculator"))
+        .default_width(SIZE.0)
+        .default_height(SIZE.1)
+        .decorated(false)
+        .child(&all)
+        .css_classes(["beonux"])
+        .build()
 }

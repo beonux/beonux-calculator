@@ -18,6 +18,12 @@ impl Whole {
         Self(parts)
     }
 
+    fn from_the_highest(parts: impl Iterator<Item = u32>) -> Self {
+        let mut parts: Vec<_> = parts.collect();
+        parts.reverse();
+        Self::trimmed(parts)
+    }
+
     pub fn is_zero(&self) -> bool {
         self.0.is_empty()
     }
@@ -79,16 +85,9 @@ impl Whole {
         let shift = by.0.last().map_or(0, |part| part.leading_zeros());
         let (by, mut rest) = (by.raised(shift).0, self.raised(shift).0);
         rest.resize(self.0.len() + 1, 0);
-        let mut often = vec![0; self.0.len() - by.len() + 1];
-        for (place, fits) in often.iter_mut().enumerate().rev() {
-            let part = &mut rest[place..=place + by.len()];
-            *fits = guess(part, &by);
-            if take(part, &by, *fits) {
-                *fits -= 1;
-                give_back(part, &by);
-            }
-        }
-        (Self::trimmed(often), Self::trimmed(rest).lowered(shift))
+        let places = (0..rest.len() - by.len()).rev();
+        let often = Self::from_the_highest(places.map(|place| divide(&mut rest[place..], &by)));
+        (often, Self::trimmed(rest).lowered(shift))
     }
 
     /// Times two, as often as `shift` says, which is less than 32.
@@ -180,18 +179,39 @@ impl Whole {
     }
 }
 
+/// How often `by` fits into `part`, which keeps what is left.
+fn divide(part: &mut [u32], by: &[u32]) -> u32 {
+    let fits = guess(part, by);
+    if take(part, by, fits) {
+        give_back(part, by);
+        return fits - 1;
+    }
+    fits
+}
+
+/// Two parts as one number.
+fn both(high: u32, low: u32) -> u64 {
+    u64::from(high) << 32 | u64::from(low)
+}
+
 /// How often `by` fits into `part`, from their highest parts. It is right, or one too many.
 fn guess(part: &[u32], by: &[u32]) -> u32 {
     let last = by.len() - 1;
-    let below = |of: &[u32]| last.checked_sub(1).map_or(0, |place| u64::from(of[place]));
-    let (first, second) = (u64::from(by[last]), below(by));
-    let top = u64::from(part[last + 1]) << 32 | u64::from(part[last]);
+    let below = |of: &[u32]| last.checked_sub(1).map_or(0, |place| of[place]);
+    let first = u64::from(by[last]);
+    let top = both(part[last + 1], part[last]);
     let (mut fits, mut left) = (top / first, top % first);
-    while left >> 32 == 0 && (fits >> 32 > 0 || fits * second > (left << 32 | below(part))) {
+    while is_too_many(fits, below(by), left, below(part)) {
         fits -= 1;
         left += first;
     }
     fits as u32
+}
+
+/// Whether a guess is too large, when the second parts are counted too. What is left for them must fit into one part. If
+/// it does not, the guess is small enough.
+fn is_too_many(fits: u64, second: u32, left: u64, third: u32) -> bool {
+    u32::try_from(left).is_ok_and(|left| fits >> 32 > 0 || fits * u64::from(second) > both(left, third))
 }
 
 /// Take `by` away from `part`, `fits` times. True when that was once too often.
