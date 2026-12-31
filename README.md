@@ -155,11 +155,11 @@ Calculator is for everyday sums that are exact. For functions, graphs and money 
 
 | Scenario | Result | Limit | Environment |
 | :--- | ---: | ---: | :--- |
-| An everyday sum | 3.4 microseconds | 35 | Apple computer, 30 December 2026 |
-| A key and its answer | 1.6 microseconds | 20 | Apple computer, 30 December 2026 |
-| Inches in metres | 4.7 microseconds | 50 | Apple computer, 30 December 2026 |
-| The square root of 2 with 40 digits | 14.3 microseconds | 150 | Apple computer, 30 December 2026 |
-| 2⁹⁹⁹⁹ ÷ 3⁹⁹⁹⁹ | 4.8 milliseconds | 50 | Apple computer, 30 December 2026 |
+| An everyday sum | 3.4 microseconds | 35 microseconds | Apple computer, 30 December 2026 |
+| A key and its answer | 1.6 microseconds | 20 microseconds | Apple computer, 30 December 2026 |
+| Inches in metres | 4.7 microseconds | 50 microseconds | Apple computer, 30 December 2026 |
+| The square root of 2 with 40 digits | 14.3 microseconds | 150 microseconds | Apple computer, 30 December 2026 |
+| 2⁹⁹⁹⁹ ÷ 3⁹⁹⁹⁹ | 4.8 milliseconds | 50 milliseconds | Apple computer, 30 December 2026 |
 
 `make bench` fails when a limit is passed. Nobody has measured the memory of the window yet.
 
