@@ -1,4 +1,4 @@
-.PHONY: app install check window test bench fuzz coverage lean complexity
+.PHONY: app install uninstall check window test bench fuzz coverage lean complexity
 
 DESTDIR ?=
 PREFIX ?= /usr
@@ -9,6 +9,10 @@ app:
 install: app
 	@install -Dm0755 target/release/beonux-calculator "$(DESTDIR)$(PREFIX)/bin/beonux-calculator"
 	@install -Dm0644 share/org.beonux.Calculator.desktop "$(DESTDIR)$(PREFIX)/share/applications/org.beonux.Calculator.desktop"
+
+uninstall:
+	@rm -f "$(DESTDIR)$(PREFIX)/bin/beonux-calculator" \
+		"$(DESTDIR)$(PREFIX)/share/applications/org.beonux.Calculator.desktop"
 
 check:
 	@python3 scripts/check_names.py
