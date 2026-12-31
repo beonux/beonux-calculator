@@ -8,10 +8,13 @@ from pathlib import Path
 WANTED = {
     "usr/bin/beonux-calculator",
     "usr/share/applications/org.beonux.Calculator.desktop",
+    "usr/share/bash-completion/completions/beonux-calculator",
+    "usr/share/fish/vendor_completions.d/beonux-calculator.fish",
     "usr/share/licenses/beonux-calculator/Apache-2.0.txt",
     "usr/share/licenses/beonux-calculator/GPL-3.0-or-later.txt",
     "usr/share/licenses/beonux-calculator/MIT.txt",
     "usr/share/man/man1/beonux-calculator.1",
+    "usr/share/zsh/site-functions/_beonux-calculator",
 }
 
 stage = Path(sys.argv[1])

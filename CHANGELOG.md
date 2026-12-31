@@ -2,6 +2,18 @@
 
 ## [0.0.1] - Unreleased
 
+### Highlights
+
+* **Exact**: numbers are fractions, so 0.1 + 0.2 is 0.3, and an answer that was rounded says so.
+* **Whole sums**: type or click a sum with brackets, and see the answer while you write.
+* **75 units**: lengths, weights, temperatures and more, without a network.
+
+### Changes
+
+- A release is described in the layout of the organisation: highlights, changes, checksums. Each package is built, installed,
+  used and taken away on Debian, Ubuntu, Fedora and Arch Linux before a release.
+- `KEYS.asc` has the owner's keys, and `docs/VERIFYING.md` says how to check a commit, a tag and a file with them.
+- bash, fish and zsh offer the options on Tab.
 - A [user manual](docs/USER-MANUAL.md), a manual page, the [decisions](docs/adr/README.md), and recipes for Arch, Debian and Ubuntu.
 - `beonux-calculator sum` writes `≈` before an answer that was rounded, as the window does. It was missing there, and in the top bar.
 - `docs/DEPENDENCIES.md` gives the reason for each package from elsewhere, and `make dependencies` fails when one has none. A security
