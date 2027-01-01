@@ -14,11 +14,17 @@ fn main() {
 }
 
 #[cfg(target_os = "linux")]
+#[path = "support/reach.rs"]
+mod reach;
+
+#[cfg(target_os = "linux")]
 mod linux {
     use std::time::{Duration, Instant};
 
     use gtk::prelude::*;
     use gtk::{gio, glib};
+
+    use crate::reach;
 
     type Try = fn(&Seen);
 
@@ -47,10 +53,12 @@ mod linux {
             let seen = Seen(app.windows().remove(0));
             until("the window has its size", || seen.0.width() > 0);
             attempt(&seen);
+            reach::assert_that_each_control_is_reached(&seen.0);
             seen.0.close();
             until("the window is closed", || app.windows().is_empty());
             println!("ok    {name}");
         }
+        reach::assert_that_so_many_were_tried(100);
         program();
         println!("ok    the program itself starts");
     }
