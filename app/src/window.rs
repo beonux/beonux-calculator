@@ -44,6 +44,8 @@ pub struct Window {
     answer: gtk::Label,
     why: gtk::Label,
     keys: Keys,
+    /// The room of a high window, above the sum.
+    room: gtk::Box,
     units: Units,
     past: Past,
 }
@@ -67,6 +69,7 @@ impl Window {
             // So it can be marked and copied in part.
             answer.set_selectable(true);
             answer.set_can_focus(false);
+            let room = gtk::Box::builder().vexpand(true).build();
             let parts: [&gtk::Widget; 6] = [
                 sum.upcast_ref(),
                 answer.upcast_ref(),
@@ -75,7 +78,7 @@ impl Window {
                 past.all.upcast_ref(),
                 keys.all.upcast_ref(),
             ];
-            let window = framed(app, &parts);
+            let window = framed(app, &room, &parts);
             Self {
                 window,
                 typed: RefCell::new(Typed::new(signs())),
@@ -84,6 +87,7 @@ impl Window {
                 answer,
                 why,
                 keys,
+                room,
                 units,
                 past,
             }
@@ -295,6 +299,7 @@ const SHOWS: [(&str, Shows); 3] = [
     ("past", |this, on| {
         this.past.all.set_visible(on);
         this.keys.all.set_visible(!on);
+        this.room.set_visible(!on);
     }),
     ("units", |this, on| {
         this.units.all.set_visible(on);
@@ -313,7 +318,7 @@ fn line(class: &str) -> gtk::Label {
 }
 
 /// The window, with these parts below its bar.
-fn framed(app: &gtk::Application, parts: &[&gtk::Widget]) -> gtk::ApplicationWindow {
+fn framed(app: &gtk::Application, room: &gtk::Box, parts: &[&gtk::Widget]) -> gtk::ApplicationWindow {
     let body = gtk::Box::builder()
         .orientation(gtk::Orientation::Vertical)
         .spacing(5)
@@ -322,6 +327,7 @@ fn framed(app: &gtk::Application, parts: &[&gtk::Widget]) -> gtk::ApplicationWin
     parts.iter().for_each(|part| body.append(*part));
     let all = gtk::Box::new(gtk::Orientation::Vertical, 0);
     all.append(&bar());
+    all.append(room);
     all.append(&body);
     gtk::ApplicationWindow::builder()
         .application(app)

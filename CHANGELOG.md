@@ -10,6 +10,8 @@
 
 ### Changes
 
+- The keys stand in the order that people know from a phone: delete, AC, % and ÷ in the first row. The signs between two numbers have
+  the colour of =. In a high window the keys keep their shape, and the sum has the room.
 - The window comes also when you open the app at the moment in which it ends. Nothing came then.
 - A release needs the day of its version in this file, and its tag a commit of the main branch.
 - Letters follow the text size that a person chose for the desktop. Nothing is cut with the largest ones:

@@ -27,7 +27,7 @@ pub enum Key {
 /// Four in a row. The first row is only there when the person asks for it.
 const ROWS: [[Key; 4]; 6] = [
     [Key::Sign('('), Key::Sign(')'), Key::Sign('√'), Key::Sign('^')],
-    [Key::Clear, Key::Back, Key::Sign('%'), Key::Sign('÷')],
+    [Key::Back, Key::Clear, Key::Sign('%'), Key::Sign('÷')],
     [Key::Sign('7'), Key::Sign('8'), Key::Sign('9'), Key::Sign('×')],
     [Key::Sign('4'), Key::Sign('5'), Key::Sign('6'), Key::Sign('−')],
     [Key::Sign('1'), Key::Sign('2'), Key::Sign('3'), Key::Sign('+')],
@@ -56,7 +56,7 @@ pub const NAMES: [(Key, &str); 14] = [
 #[derive(Debug)]
 pub struct Keys {
     /// Everything.
-    pub all: gtk::Box,
+    pub all: gtk::Widget,
     /// Brackets, root and power.
     pub more: gtk::Box,
 }
@@ -64,8 +64,8 @@ pub struct Keys {
 impl Keys {
     /// Keys that tell `press` what was pressed.
     pub fn new(signs: Signs, press: impl Fn(Key) + Clone + 'static) -> Self {
-        let all = gtk::Box::new(gtk::Orientation::Vertical, 5);
-        all.add_css_class("keys");
+        let inside = gtk::Box::new(gtk::Orientation::Vertical, 5);
+        inside.add_css_class("keys");
         let mut rows = ROWS.map(|row| {
             let line = gtk::Box::builder().spacing(5).homogeneous(true).vexpand(true).build();
             for key in row {
@@ -74,12 +74,19 @@ impl Keys {
                 button.connect_clicked(move |_| press(key));
                 line.append(&button);
             }
-            all.append(&line);
+            inside.append(&line);
             line
         });
         rows[0].set_visible(false);
         let more = std::mem::take(&mut rows[0]);
-        Self { all, more }
+        // The rows fill their room, and that room does not grow with the window.
+        let all = gtk::Box::builder().vexpand(false).build();
+        all.append(&inside);
+        all.set_layout_manager(Some(crate::shape::Shape::default()));
+        Self {
+            all: all.upcast(),
+            more,
+        }
     }
 }
 
@@ -95,7 +102,7 @@ fn button(key: Key, signs: Signs) -> gtk::Button {
         Key::Sign('^') => button.set_label("xʸ"),
         Key::Sign(sign) => button.set_label(&sign.to_string()),
         Key::Point => button.set_label(&signs.point.to_string()),
-        Key::Clear => button.set_label("C"),
+        Key::Clear => button.set_label("AC"),
         Key::Side => button.set_label("±"),
         Key::Equals => button.set_label("="),
     }
@@ -107,12 +114,11 @@ fn button(key: Key, signs: Signs) -> gtk::Button {
     button
 }
 
-/// Digits, signs between two numbers, and the rest, each with a look of its own.
+/// Digits, the column at the right, and the rest, each with a look of its own.
 fn class(key: Key) -> &'static str {
     match key {
         Key::Sign('0'..='9') | Key::Point | Key::Side => "digit",
-        Key::Sign('÷' | '×' | '−' | '+') => "between",
-        Key::Equals => "equals",
+        Key::Sign('÷' | '×' | '−' | '+') | Key::Equals => "colour",
         _ => "other",
     }
 }

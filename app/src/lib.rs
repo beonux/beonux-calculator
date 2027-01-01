@@ -6,6 +6,7 @@
 
 mod keys;
 mod past;
+mod shape;
 mod tell;
 mod units;
 mod window;

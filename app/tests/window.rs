@@ -34,8 +34,10 @@ mod linux {
         let app = beonux_calculator::app();
         app.set_flags(app.flags() | gio::ApplicationFlags::NON_UNIQUE);
         app.register(gio::Cancellable::NONE).unwrap();
-        let tries: [(&str, Try); 12] = [
+        let tries: [(&str, Try); 14] = [
             ("the keys on the screen work out a sum", keys),
+            ("the keys stand in the order that people know", order),
+            ("the keys keep their shape in a high window", shape),
             ("every button has room for a finger", room_for_a_finger),
             ("the largest letters have room too", large),
             ("the sign for deleting is as large as the figures", delete),
@@ -161,10 +163,49 @@ mod linux {
         assert_eq!(seen.answer(), "0");
         seen.press("1 2 . 5 × 4 =");
         assert_eq!((seen.sum().text().as_str(), seen.answer().as_str()), ("12.5×4", "50"));
-        seen.press("C");
+        seen.press("AC");
         assert_eq!((seen.sum().text().as_str(), seen.answer().as_str()), ("", "0"));
         seen.press("7 8 Delete ± + 1 0 %");
         assert_eq!((seen.sum().text().as_str(), seen.answer().as_str()), ("−7+10%", "−7.7"));
+    }
+
+    /// The keys as they stand, each with its place.
+    fn standing(seen: &Seen) -> Vec<(gtk::Button, gtk::graphene::Rect)> {
+        let keys = seen.parts::<gtk::Button>().into_iter();
+        let keys = keys.filter(|key| key.has_css_class("key") && key.is_mapped());
+        keys.map(|key| (key.clone(), key.compute_bounds(&seen.0).unwrap()))
+            .collect()
+    }
+
+    fn order(seen: &Seen) {
+        let said = |key: &gtk::Button| key.label().unwrap_or_else(|| key.tooltip_text().unwrap());
+        let all: Vec<String> = standing(seen).iter().map(|(key, _)| said(key).into()).collect();
+        let rows: Vec<String> = all.chunks(4).map(|row| row.join(" ")).collect();
+        assert_eq!(rows, ["Delete AC % ÷", "7 8 9 ×", "4 5 6 −", "1 2 3 +", "± 0 . ="]);
+        let right: Vec<bool> = standing(seen)
+            .iter()
+            .map(|(key, _)| key.has_css_class("colour"))
+            .collect();
+        assert!(right.chunks(4).all(|row| row == [false, false, false, true]));
+    }
+
+    /// Five rows are as high as four keys are wide, whatever the height of the window.
+    fn shape(seen: &Seen) {
+        for (wide, high) in [(377, 680), (377, 900), (610, 900)] {
+            seen.0.set_default_size(wide, high);
+            until("the window has another size", || {
+                (seen.0.width(), seen.0.height()) == (wide, high)
+            });
+            let keys = standing(seen);
+            let (first, last) = (keys[0].1, keys[keys.len() - 1].1);
+            let size = (
+                last.x() + last.width() - first.x(),
+                last.y() + last.height() - first.y(),
+            );
+            assert!((size.0 - size.1).abs() <= 2.0, "{size:?} in {wide} x {high}");
+            let below = high as f32 - last.y() - last.height();
+            assert!((below - 13.0).abs() <= 1.0, "{below} below the keys");
+        }
     }
 
     fn room_for_a_finger(seen: &Seen) {
@@ -277,7 +318,7 @@ mod linux {
         seen.press("Swap_both_units");
         assert_eq!(seen.answer(), "2,500");
         seen.choose(2);
-        seen.press("C 0");
+        seen.press("AC 0");
         assert_eq!(seen.answer(), "−273.15", "kelvins in degrees Celsius");
         seen.act("units");
         assert_eq!(seen.answer(), "0", "without the lists it is only a number");
