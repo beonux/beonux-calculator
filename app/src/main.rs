@@ -18,6 +18,6 @@ fn main() -> glib::ExitCode {
             eprintln!("{why}");
             glib::ExitCode::FAILURE
         }
-        None => beonux_look::portal::run(&beonux_calculator::app()),
+        None => beonux_look::portal::run(beonux_calculator::app),
     }
 }

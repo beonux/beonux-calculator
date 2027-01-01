@@ -10,6 +10,11 @@
 
 ### Changes
 
+- The window comes also when you open the app at the moment in which it ends. Nothing came then.
+- A release needs the day of its version in this file, and its tag a commit of the main branch.
+- Letters follow the text size that a person chose for the desktop. Nothing is cut with the largest ones:
+  the window grows a little higher.
+- Symbols that the icons of another desktop do not have are shown by a similar one.
 - The window comes after a second where the portal of the desktop does not answer. It did not come at all there.
 - Quiet text by night and the accent by day are a shade clearer, so words reach 7 to 1 under the pointer too.
 - `make uninstall` takes away each file by its name, and a folder only when it is empty.

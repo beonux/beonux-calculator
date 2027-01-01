@@ -28,9 +28,10 @@ mod linux {
         let app = beonux_calculator::app();
         app.set_flags(app.flags() | gio::ApplicationFlags::NON_UNIQUE);
         app.register(gio::Cancellable::NONE).unwrap();
-        let tries: [(&str, Try); 10] = [
+        let tries: [(&str, Try); 11] = [
             ("the keys on the screen work out a sum", keys),
             ("every button has room for a finger", room_for_a_finger),
+            ("the largest letters have room too", large),
             ("what is typed and pasted goes to the same place", typed),
             ("an answer goes on in the next sum", goes_on),
             ("a sum without an answer says why", why),
@@ -158,6 +159,11 @@ mod linux {
     }
 
     fn room_for_a_finger(seen: &Seen) {
+        has_room(seen, 610);
+    }
+
+    /// With all its rows open, the window is no higher than this.
+    fn has_room(seen: &Seen, height: i32) {
         ["more", "units"].iter().for_each(|name| seen.act(name));
         until("all rows have their size", || {
             seen.parts::<gtk::Button>().iter().all(|button| button.width() > 0)
@@ -173,9 +179,21 @@ mod linux {
             );
         }
         assert!(
-            seen.0.width() <= 377 && seen.0.height() <= 610,
-            "it keeps the golden size"
+            seen.0.width() <= 377 && seen.0.height() <= height,
+            "it is not {} x {}",
+            seen.0.width(),
+            seen.0.height()
         );
+    }
+
+    /// As large as System Settings offers them.
+    fn large(seen: &Seen) {
+        let settings = gtk::Settings::default().unwrap();
+        let usual = settings.gtk_xft_dpi();
+        settings.set_gtk_xft_dpi(usual * 3 / 2);
+        // This is the room between the bar and the dock of a small screen.
+        has_room(seen, 631);
+        settings.set_gtk_xft_dpi(usual);
     }
 
     fn typed(seen: &Seen) {
