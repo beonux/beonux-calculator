@@ -28,10 +28,11 @@ mod linux {
         let app = beonux_calculator::app();
         app.set_flags(app.flags() | gio::ApplicationFlags::NON_UNIQUE);
         app.register(gio::Cancellable::NONE).unwrap();
-        let tries: [(&str, Try); 11] = [
+        let tries: [(&str, Try); 12] = [
             ("the keys on the screen work out a sum", keys),
             ("every button has room for a finger", room_for_a_finger),
             ("the largest letters have room too", large),
+            ("the sign for deleting is as large as the figures", delete),
             ("what is typed and pasted goes to the same place", typed),
             ("an answer goes on in the next sum", goes_on),
             ("a sum without an answer says why", why),
@@ -184,6 +185,27 @@ mod linux {
             seen.0.width(),
             seen.0.height()
         );
+    }
+
+    /// The drawing fills five eighths of its picture, and a figure seven tenths of its letters.
+    fn delete(seen: &Seen) {
+        let high = || {
+            seen.parts::<gtk::Image>()
+                .iter()
+                .filter(|sign| is_delete(sign))
+                .map(|sign| sign.measure(gtk::Orientation::Vertical, -1).1)
+                .sum::<i32>()
+        };
+        let settings = gtk::Settings::default().unwrap();
+        let usual = settings.gtk_xft_dpi();
+        until("it has its size", || high() == 25);
+        settings.set_gtk_xft_dpi(usual * 3 / 2);
+        until("it grows with the letters", || high() == 38);
+        settings.set_gtk_xft_dpi(usual);
+    }
+
+    fn is_delete(sign: &gtk::Image) -> bool {
+        sign.icon_name().is_some_and(|name| name == "edit-clear-symbolic")
     }
 
     /// As large as System Settings offers them.

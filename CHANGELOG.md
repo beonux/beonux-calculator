@@ -17,6 +17,7 @@
 - Symbols that the icons of another desktop do not have are shown by a similar one.
 - The window comes after a second where the portal of the desktop does not answer. It did not come at all there.
 - Quiet text by night and the accent by day are a shade clearer, so words reach 7 to 1 under the pointer too.
+- The sign that deletes the last figure is as large as the figures, and grows with them.
 - `make uninstall` takes away each file by its name, and a folder only when it is empty.
 - A release has its list of parts as CycloneDX too, beside SPDX. Tests hold the text of a release, both lists and the form of the pages.
 - [COMPARISON.md](docs/COMPARISON.md) has the steps for people who come from another calculator, and from bc.
@@ -31,7 +32,7 @@
 - `beonux-calculator sum` writes `≈` before an answer that was rounded, as the window does. It was missing there, and in the top bar.
 - `docs/DEPENDENCIES.md` gives the reason for each package from elsewhere, and `make dependencies` fails when one has none. A security
   report gets an answer within 14 days.
-- `make uninstall`, and a [page](docs/packaging.md) for those who package the app for a distribution.
+- A [page](docs/packaging.md) for those who package the app for a distribution.
 - Going on with an answer closes the brackets that were still open: `1-(5` and then `× 3` is −12.
 - Buttons, fields, choices and switches are the ones that all apps of Beonux share, as `docs/CONTROLS.md` of beonux-common says.
 - `beonux-calculator sum "12.5 * 4"` prints the answer without a window. The top bar of Beonux asks this way.

@@ -17,6 +17,7 @@ button.key {
   box-shadow: none; background: var(--bx-card); color: var(--bx-text); font-size: 21px; font-weight: 500;
   font-feature-settings: "tnum";
 }
+button.key > image { -gtk-icon-size: 1.236em; }
 button.key.digit { background: var(--bx-raised); }
 button.key.between { color: var(--bx-accent); font-weight: 600; }
 button.key.equals { background: var(--bx-accent); color: var(--bx-ink); font-weight: 700; }
