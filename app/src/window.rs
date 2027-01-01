@@ -6,10 +6,11 @@ use std::rc::Rc;
 
 use beonux_calculator_core::{Fault, Typed};
 use beonux_look::button::toggle;
-use beonux_look::menu::{self, Line};
+use beonux_look::menu::Line;
 use gtk::prelude::*;
 use gtk::{gio, glib};
 
+use crate::app_menu::{self, AppInfo};
 use crate::keys::{Key, Keys};
 use crate::past::Past;
 use crate::tell::shown;
@@ -17,14 +18,16 @@ use crate::units::Units;
 use crate::words::{reason, say, signs};
 
 /// The keys of each action.
-pub const KEYS: [(&str, &[&str]); 7] = [
+pub const KEYS: [(&str, &[&str]); 9] = [
     ("win.copy", &["<Control><Shift>c"]),
     ("win.past", &["<Control>h"]),
     ("win.units", &["<Control>u"]),
     ("win.more", &["<Control>k"]),
     ("win.forget", &["<Control><Shift>Delete"]),
     ("win.clear", &["Escape"]),
-    ("window.close", &["<Control>w", "<Control>q"]),
+    ("win.guide", &["F1"]),
+    ("window.close", &["<Control>w"]),
+    ("app.quit", &["<Control>q"]),
 ];
 
 /// The width and the height at first: the golden ratio.
@@ -273,7 +276,16 @@ fn menu() -> gtk::MenuButton {
         keys,
         action,
     };
-    menu::of(
+    let (title, summary, guide, about, quit, close) = about_words();
+    let info = AppInfo {
+        title: &title,
+        summary: &summary,
+        guide_label: &guide,
+        about_label: &about,
+        quit_label: &quit,
+        close_label: &close,
+    };
+    app_menu::build(
         &say("App menu"),
         &[
             line("edit-copy-symbolic", &copy, "Ctrl Shift C", "win.copy"),
@@ -281,17 +293,42 @@ fn menu() -> gtk::MenuButton {
             line("document-open-recent-symbolic", &past, "Ctrl H", "win.past"),
             line("edit-delete-symbolic", &forget, "Ctrl Shift Del", "win.forget"),
         ],
+        &info,
+    )
+}
+
+fn about_words() -> (String, String, String, String, String, String) {
+    (
+        say("Calculator"),
+        say("Works out a whole sum with exact fractions and converts units."),
+        say("Calculator User Guide"),
+        say("About Calculator"),
+        say("Quit Calculator"),
+        say("Close"),
     )
 }
 
 /// What an action does once.
-const DOES: [(&str, Does); 3] = [
+const DOES: [(&str, Does); 5] = [
     ("copy", |this| {
         let text = this.answer.label();
         this.window.clipboard().set_text(text.trim_start_matches("≈ "));
     }),
     ("clear", |this| this.press(Key::Clear)),
     ("forget", |this| this.past.clear()),
+    ("guide", |_| app_menu::open_guide("beonux-calculator")),
+    ("about", |this| {
+        let (title, summary, guide, about, quit, close) = about_words();
+        let info = AppInfo {
+            title: &title,
+            summary: &summary,
+            guide_label: &guide,
+            about_label: &about,
+            quit_label: &quit,
+            close_label: &close,
+        };
+        app_menu::show_about(&this.window, &info);
+    }),
 ];
 
 /// What an action shows and hides again.

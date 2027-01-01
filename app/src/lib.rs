@@ -4,6 +4,7 @@
 #![forbid(unsafe_code)]
 #![warn(missing_docs)]
 
+mod app_menu;
 mod keys;
 mod past;
 mod shape;
@@ -12,8 +13,8 @@ mod units;
 mod window;
 mod words;
 
-use gtk::glib;
 use gtk::prelude::*;
+use gtk::{gio, glib};
 
 pub use tell::told;
 
@@ -26,6 +27,12 @@ pub fn app() -> gtk::Application {
     app.set_option_context_summary(Some(
         "  beonux-calculator sum TEXT   Write the answer to this sum, without a window",
     ));
+    let quit = gio::SimpleAction::new("quit", None);
+    let weak = app.downgrade();
+    quit.connect_activate(move |_, _| {
+        weak.upgrade().iter().for_each(|app| app.quit());
+    });
+    app.add_action(&quit);
     app.connect_startup(|app| {
         glib::set_application_name(&words::say("Calculator"));
         beonux_look::style::install(include_str!("style.css"));

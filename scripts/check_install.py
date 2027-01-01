@@ -9,6 +9,7 @@ WANTED = {
     "usr/bin/beonux-calculator",
     "usr/share/applications/org.beonux.Calculator.desktop",
     "usr/share/bash-completion/completions/beonux-calculator",
+    "usr/share/doc/beonux-calculator/USER-MANUAL.md",
     "usr/share/fish/vendor_completions.d/beonux-calculator.fish",
     "usr/share/licenses/beonux-calculator/Apache-2.0.txt",
     "usr/share/licenses/beonux-calculator/GPL-3.0-or-later.txt",

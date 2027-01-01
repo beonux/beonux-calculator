@@ -2,6 +2,11 @@
 Calculator = Calculatrice
 Your sum = Votre calcul
 App menu = Menu de l’app
+Calculator User Guide = Guide de Calculatrice
+About Calculator = À propos de Calculatrice
+Quit Calculator = Quitter Calculatrice
+Close = Fermer
+Works out a whole sum with exact fractions and converts units. = Calcule une expression complète avec des fractions exactes et convertit les unités.
 More keys = Plus de touches
 Turn into another unit = Convertir en une autre unité
 Earlier sums = Calculs précédents

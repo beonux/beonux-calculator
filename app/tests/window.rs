@@ -34,7 +34,7 @@ mod linux {
         let app = beonux_calculator::app();
         app.set_flags(app.flags() | gio::ApplicationFlags::NON_UNIQUE);
         app.register(gio::Cancellable::NONE).unwrap();
-        let tries: [(&str, Try); 14] = [
+        let tries: [(&str, Try); 15] = [
             ("the keys on the screen work out a sum", keys),
             ("the keys stand in the order that people know", order),
             ("the keys keep their shape in a high window", shape),
@@ -49,6 +49,7 @@ mod linux {
             ("the answer can be copied", copy),
             ("a longer answer still fits into the window", long),
             ("the row with brackets comes and goes", more),
+            ("the app menu offers user guide, about, and quit", app_menu),
         ];
         for (name, attempt) in tries {
             app.activate();
@@ -368,6 +369,53 @@ mod linux {
         assert_eq!((seen.sum().text().as_str(), seen.answer().as_str()), ("3^2", "9"));
         seen.act("more");
         assert_eq!(keys(), few);
+    }
+
+    fn app_menu(seen: &Seen) {
+        let bee = seen
+            .parts::<gtk::MenuButton>()
+            .into_iter()
+            .find(|btn| btn.has_css_class("bee"))
+            .expect("the b app menu button");
+        bee.popup();
+        let list = bee.popover().unwrap().child().unwrap();
+        until("the app menu opens", || !labels_in(&list).is_empty());
+        let names = labels_in(&list);
+        for expected in ["Calculator User Guide", "About Calculator", "Quit Calculator"] {
+            assert!(names.iter().any(|n| n == expected), "missing {expected} in {names:?}");
+        }
+        bee.popdown();
+        seen.act("about");
+        until("the about window opens", || toplevel("About Calculator").is_some());
+        let dialog = toplevel("About Calculator").unwrap();
+        until("the about window has its size", || dialog.width() > 0);
+        assert!(labels_in(dialog.upcast_ref()).iter().any(|t| t.contains("Prodigy")));
+        reach::assert_that_each_control_is_reached(&dialog);
+        close_button(&dialog).emit_clicked();
+        until("the about window closes", || toplevel("About Calculator").is_none());
+    }
+
+    fn labels_in(root: &gtk::Widget) -> Vec<String> {
+        all(root)
+            .into_iter()
+            .filter_map(|w| w.downcast::<gtk::Label>().ok())
+            .map(|l| l.label().into())
+            .collect()
+    }
+
+    fn toplevel(title: &str) -> Option<gtk::Window> {
+        gtk::Window::list_toplevels()
+            .into_iter()
+            .filter_map(|w| w.downcast::<gtk::Window>().ok())
+            .find(|w| w.title().is_some_and(|t| t == title) && w.is_visible())
+    }
+
+    fn close_button(dialog: &gtk::Window) -> gtk::Button {
+        all(dialog.upcast_ref())
+            .into_iter()
+            .filter_map(|w| w.downcast::<gtk::Button>().ok())
+            .find(|b| b.label().is_some_and(|l| l == "Close"))
+            .unwrap()
     }
 
     fn isolated(home: &std::path::Path) -> std::process::Command {

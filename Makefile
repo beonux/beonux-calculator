@@ -10,6 +10,7 @@ install: app
 	@install -Dm0755 target/release/beonux-calculator "$(DESTDIR)$(PREFIX)/bin/beonux-calculator"
 	@install -Dm0644 share/org.beonux.Calculator.desktop "$(DESTDIR)$(PREFIX)/share/applications/org.beonux.Calculator.desktop"
 	@install -Dm0644 man/beonux-calculator.1 "$(DESTDIR)$(PREFIX)/share/man/man1/beonux-calculator.1"
+	@install -Dm0644 docs/USER-MANUAL.md "$(DESTDIR)$(PREFIX)/share/doc/beonux-calculator/USER-MANUAL.md"
 	@install -Dm0644 -t "$(DESTDIR)$(PREFIX)/share/licenses/beonux-calculator" LICENSES/GPL-3.0-or-later.txt LICENSES/MIT.txt LICENSES/Apache-2.0.txt
 	@install -Dm0644 completions/beonux-calculator.bash "$(DESTDIR)$(PREFIX)/share/bash-completion/completions/beonux-calculator"
 	@install -Dm0644 completions/beonux-calculator.fish "$(DESTDIR)$(PREFIX)/share/fish/vendor_completions.d/beonux-calculator.fish"
@@ -19,6 +20,7 @@ uninstall:
 	@rm -f "$(DESTDIR)$(PREFIX)/bin/beonux-calculator" \
 		"$(DESTDIR)$(PREFIX)/share/applications/org.beonux.Calculator.desktop" \
 		"$(DESTDIR)$(PREFIX)/share/man/man1/beonux-calculator.1" \
+		"$(DESTDIR)$(PREFIX)/share/doc/beonux-calculator/USER-MANUAL.md" \
 		"$(DESTDIR)$(PREFIX)/share/bash-completion/completions/beonux-calculator" \
 		"$(DESTDIR)$(PREFIX)/share/fish/vendor_completions.d/beonux-calculator.fish" \
 		"$(DESTDIR)$(PREFIX)/share/zsh/site-functions/_beonux-calculator"
@@ -27,6 +29,7 @@ uninstall:
 		"$(DESTDIR)$(PREFIX)/share/licenses/beonux-calculator/Apache-2.0.txt"
 	@# A folder goes only when it is empty: what somebody else put there stays.
 	@rmdir "$(DESTDIR)$(PREFIX)/share/licenses/beonux-calculator" 2>/dev/null || true
+	@rmdir "$(DESTDIR)$(PREFIX)/share/doc/beonux-calculator" 2>/dev/null || true
 
 # What is installed, the manual page against the help of the program, and that nothing is left behind.
 verify-install:

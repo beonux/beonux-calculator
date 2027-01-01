@@ -48,6 +48,7 @@ python3 -I scripts/crate_licences.py > %{buildroot}%{_datadir}/licenses/%{name}/
 %{_bindir}/beonux-calculator
 %{_datadir}/applications/org.beonux.Calculator.desktop
 %{_datadir}/bash-completion/completions/beonux-calculator
+%{_datadir}/doc/beonux-calculator/USER-MANUAL.md
 %{_datadir}/fish/vendor_completions.d/beonux-calculator.fish
 %{_mandir}/man1/beonux-calculator.1*
 %{_datadir}/zsh/site-functions/_beonux-calculator
