@@ -194,7 +194,7 @@ There are no settings. The app follows the desktop between light and dark, and t
 | Ctrl and U | Turn the answer into another unit |
 | Ctrl and H | Show the earlier sums |
 | Ctrl, Shift and Delete | Forget the earlier sums |
-| Ctrl and W | Close the window |
+| Ctrl and W, or Ctrl and Q | Close the window |
 
 ---
 

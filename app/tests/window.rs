@@ -370,14 +370,58 @@ mod linux {
         assert_eq!(keys(), few);
     }
 
-    /// Started as the desktop starts it, it lives until it is stopped.
-    fn program() {
-        let mut program = std::process::Command::new(env!("CARGO_BIN_EXE_beonux-calculator"))
-            .spawn()
-            .unwrap();
+    fn isolated(home: &std::path::Path) -> std::process::Command {
+        let mut cmd = std::process::Command::new(env!("CARGO_BIN_EXE_beonux-calculator"));
+        cmd.env("HOME", home)
+            .env("XDG_DATA_HOME", home.join("data"))
+            .env("XDG_CONFIG_HOME", home.join("config"))
+            .env("XDG_STATE_HOME", home.join("state"))
+            .env("XDG_CACHE_HOME", home.join("cache"));
+        cmd
+    }
+
+    fn lives(home: &std::path::Path) {
+        let mut program = isolated(home).spawn().unwrap();
         std::thread::sleep(Duration::from_secs(1));
         assert!(program.try_wait().unwrap().is_none(), "it has ended by itself");
         program.kill().unwrap();
         program.wait().unwrap();
+    }
+
+    /// Started on a fresh, read-only, or unreadable home, it lives and writes nothing.
+    fn program() {
+        use std::fs;
+        use std::os::unix::fs::PermissionsExt;
+
+        let home = std::env::temp_dir().join(format!("beonux-calculator-first-{}", std::process::id()));
+        let _ = fs::remove_dir_all(&home);
+        fs::create_dir_all(&home).unwrap();
+        let sum = isolated(&home).args(["sum", "12.5 * 4"]).output().unwrap();
+        assert!(sum.status.success() && String::from_utf8(sum.stdout).unwrap() == "50\n");
+        let bad = isolated(&home).args(["sum", "1/0"]).output().unwrap();
+        assert!(!bad.status.success() && !bad.stderr.is_empty());
+        lives(&home);
+        for dir in ["data", "config", "state"] {
+            assert!(
+                !home.join(dir).join("beonux-calculator").exists(),
+                "first start writes no calculator files to {dir}"
+            );
+        }
+        // An unreadable file argument is refused without crashing.
+        let closed = home.join("closed");
+        fs::write(&closed, "1+1").unwrap();
+        fs::set_permissions(&closed, fs::Permissions::from_mode(0o000)).unwrap();
+        assert!(!isolated(&home).arg(&closed).status().unwrap().success());
+        fs::set_permissions(&closed, fs::Permissions::from_mode(0o600)).unwrap();
+        fs::remove_file(&closed).unwrap();
+        // Neither a read-only nor an unreadable home stops the program.
+        for mode in [0o500, 0o000] {
+            fs::set_permissions(&home, fs::Permissions::from_mode(mode)).unwrap();
+            let sum = isolated(&home).args(["sum", "2+3"]).output().unwrap();
+            assert!(sum.status.success() && String::from_utf8(sum.stdout).unwrap() == "5\n");
+            lives(&home);
+        }
+        fs::set_permissions(&home, fs::Permissions::from_mode(0o700)).unwrap();
+        let _ = fs::remove_dir_all(&home);
     }
 }

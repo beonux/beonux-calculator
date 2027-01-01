@@ -35,6 +35,10 @@ verify-install:
 	@python3 -I scripts/check_install.py target/stage
 	@python3 -I scripts/check_manual.py man/beonux-calculator.1 target/stage/usr/bin/beonux-calculator --help-all
 	@python3 -I scripts/check_completions.py target/stage/usr/bin/beonux-calculator
+	@home=$$(mktemp -d); trap 'rm -rf "$$home"' EXIT; \
+		out=$$(HOME="$$home" XDG_DATA_HOME="$$home/data" XDG_CONFIG_HOME="$$home/config" XDG_STATE_HOME="$$home/state" XDG_CACHE_HOME="$$home/cache" LC_ALL=C.UTF-8 target/stage/usr/bin/beonux-calculator sum "12.5 * 4"); \
+		test "$$out" = "50" && \
+		test -z "$$(find "$$home" -mindepth 1)"
 	@touch target/stage/usr/share/licenses/beonux-calculator/of-somebody-else
 	@$(MAKE) --no-print-directory uninstall DESTDIR="$(CURDIR)/target/stage" PREFIX=/usr
 	@rm target/stage/usr/share/licenses/beonux-calculator/of-somebody-else # it stayed, or this fails
