@@ -10,6 +10,8 @@
 
 ### Changes
 
+- Custom golden-ratio symbolic icons (`π / √`, graduated ruler, counter-clockwise history clock) replace generic toolbar icons on the right, and a soft accent-tinted operator column sets `=` apart as the primary accent key while keeping WCAG AAA contrast.
+- The `b` app menu opens the offline **Calculator User Guide** (`F1`), **About Calculator**, and **Quit Calculator** (`Ctrl Q`).
 - The keys stand in the order that people know from a phone: delete, AC, % and ÷ in the first row. The signs between two numbers have
   the colour of =. In a high window the keys keep their shape, and the sum has the room.
 - The window comes also when you open the app at the moment in which it ends. Nothing came then.

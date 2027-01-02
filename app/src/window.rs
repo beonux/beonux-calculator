@@ -5,12 +5,12 @@ use std::cell::{Cell, RefCell};
 use std::rc::Rc;
 
 use beonux_calculator_core::{Fault, Typed};
-use beonux_look::button::toggle;
 use beonux_look::menu::Line;
 use gtk::prelude::*;
 use gtk::{gio, glib};
 
 use crate::app_menu::{self, AppInfo};
+use crate::icons::{self, Tool};
 use crate::keys::{Key, Keys};
 use crate::past::Past;
 use crate::tell::shown;
@@ -248,17 +248,15 @@ impl Window {
 
 /// The bar above the sum.
 fn bar() -> gtk::Box {
-    let bar = gtk::Box::builder().css_classes(["bar"]).spacing(5).build();
+    let bar = gtk::Box::builder().css_classes(["bar"]).spacing(8).build();
     bar.append(&menu());
     bar.append(&gtk::Box::builder().hexpand(true).build());
-    for (symbol, name, action) in [
-        ("accessories-calculator-symbolic", say("More keys"), "win.more"),
-        ("screenruler-symbolic", say("Turn into another unit"), "win.units"),
-        ("document-open-recent-symbolic", say("Earlier sums"), "win.past"),
+    for (tool, name, action) in [
+        (Tool::Scientific, say("More keys"), "win.more"),
+        (Tool::Units, say("Turn into another unit"), "win.units"),
+        (Tool::History, say("Earlier sums"), "win.past"),
     ] {
-        let button = toggle(symbol, &name);
-        button.set_action_name(Some(action));
-        bar.append(&button);
+        bar.append(&icons::toggle(tool, &name, action));
     }
     bar
 }
@@ -289,7 +287,7 @@ fn menu() -> gtk::MenuButton {
         &say("App menu"),
         &[
             line("edit-copy-symbolic", &copy, "Ctrl Shift C", "win.copy"),
-            line("screenruler-symbolic", &units, "Ctrl U", "win.units"),
+            line("scale-symbolic", &units, "Ctrl U", "win.units"),
             line("document-open-recent-symbolic", &past, "Ctrl H", "win.past"),
             line("edit-delete-symbolic", &forget, "Ctrl Shift Del", "win.forget"),
         ],

@@ -104,7 +104,10 @@ fn button(key: Key, signs: Signs) -> gtk::Button {
         Key::Point => button.set_label(&signs.point.to_string()),
         Key::Clear => button.set_label("AC"),
         Key::Side => button.set_label("±"),
-        Key::Equals => button.set_label("="),
+        Key::Equals => {
+            button.add_css_class("equals");
+            button.set_label("=");
+        }
     }
     if let Some((_, name)) = NAMES.iter().find(|(other, _)| *other == key) {
         let name = say(name);

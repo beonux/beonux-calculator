@@ -5,6 +5,7 @@
 #![warn(missing_docs)]
 
 mod app_menu;
+mod icons;
 mod keys;
 mod past;
 mod shape;
