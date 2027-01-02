@@ -1,0 +1,59 @@
+/* Golden-ratio proportions: 5, 8, 13, 21, 34, 55 px spacing and 13, 21, 34 px type scale. */
+.bar { padding: 5px 13px; }
+.body { padding: 0 13px 13px 13px; }
+
+/* Toolbar vector icons follow the theme ink and accent in light and dark mode. */
+button.round.calc-tool { color: var(--bx-quiet); }
+button.round.calc-tool:hover { color: var(--bx-text); background: var(--bx-raised); }
+button.round.calc-tool:checked { background: var(--bx-accent); color: var(--bx-ink); }
+
+entry.typed {
+  min-height: 34px; padding: 5px 8px; border: 1px solid transparent; border-radius: 8px;
+  background: none; color: var(--bx-accent); box-shadow: none; font-size: 18px; font-weight: 500;
+  font-feature-settings: "tnum";
+}
+entry.typed:focus-within { border-color: var(--bx-rim); outline: none; }
+entry.typed > text { outline: none; box-shadow: none; caret-color: var(--bx-accent); }
+entry.typed > text > placeholder { color: var(--bx-quiet); opacity: 1; }
+.answer { padding: 0 8px; min-height: 55px; font-size: 29px; font-weight: 700; font-feature-settings: "tnum"; letter-spacing: -0.02em; }
+.answer.waits { color: var(--bx-quiet); font-weight: 400; }
+.why { padding: 0 8px; min-height: 18px; color: var(--bx-quiet); font-size: 13px; }
+
+/* Every key is at least 55 wide and 44 high, and grows with the width of the window. */
+button.key {
+  min-width: 55px; min-height: 34px; padding: 5px; border: 1px solid alpha(var(--bx-rim), 0.5); border-radius: 13px;
+  box-shadow: none; background: var(--bx-card); color: var(--bx-text); font-size: 21px; font-weight: 500;
+  font-feature-settings: "tnum";
+}
+button.key > image { -gtk-icon-size: 1.236em; }
+button.key.digit { background: var(--bx-raised); border-color: alpha(var(--bx-rim), 0.45); }
+/* Soft tonal accent column for operators (÷ × − +), keeping AAA contrast in light and dark mode. */
+button.key.colour {
+  background: color-mix(in srgb, var(--bx-accent) 16%, var(--bx-card));
+  border-color: color-mix(in srgb, var(--bx-accent) 28%, transparent);
+  color: var(--bx-text); font-weight: 600;
+}
+/* Solid accent jewel reserved for = as the single primary action. */
+button.key.colour.equals {
+  background: var(--bx-accent); border-color: var(--bx-accent); color: var(--bx-ink); font-weight: 700;
+}
+button.key:hover { border-color: var(--bx-edge); }
+button.key.colour:hover {
+  background: color-mix(in srgb, var(--bx-accent) 24%, var(--bx-card));
+  border-color: var(--bx-accent);
+}
+button.key.colour.equals:hover {
+  background: var(--bx-accent); border-color: var(--bx-text);
+}
+button.key:active { border-color: var(--bx-accent); box-shadow: inset 0 0 0 1px var(--bx-accent); }
+button.key:focus-visible { outline: 2px solid var(--bx-text); outline-offset: 2px; }
+button.key.colour.equals:active { border-color: var(--bx-ink); box-shadow: inset 0 0 0 1px var(--bx-ink); }
+
+button.sum {
+  min-height: 34px; padding: 5px 8px; border: none; border-radius: 8px; box-shadow: none;
+  background: none; color: var(--bx-text); font-size: 18px; font-weight: 400; font-feature-settings: "tnum";
+}
+button.sum:hover, button.sum:active { background: var(--bx-raised); }
+button.sum:focus-visible { outline: 2px solid var(--bx-text); outline-offset: -2px; }
+.menu-sep { min-height: 1px; margin: 5px 8px; background: var(--bx-rim); }
+.about { padding: 34px 21px 21px 21px; }

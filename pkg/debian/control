@@ -1,0 +1,16 @@
+Source: beonux-calculator
+Section: math
+Priority: optional
+Maintainer: Sebastien Rousseau <sebastienrousseau@users.noreply.github.com>
+Build-Depends: cargo (>= 1.92) | rustup, libgtk-4-dev (>= 4.16), pkgconf, python3
+Standards-Version: 4.7.2
+Homepage: https://github.com/beonux/beonux-calculator
+Rules-Requires-Root: no
+
+Package: beonux-calculator
+Architecture: amd64 arm64
+Depends: ${shlibs:Depends}
+Description: work out a sum
+ Calculator works out a whole sum while it is typed, with exact fractions, and
+ turns 75 units into each other. A command gives the same answer to other
+ programs.

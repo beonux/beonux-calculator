@@ -1,0 +1,6 @@
+name = "calculator_proofs"
+version = "0.0.1"
+defaultTargets = ["CalculatorProofs"]
+
+[[lean_lib]]
+name = "CalculatorProofs"

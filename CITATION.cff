@@ -1,0 +1,24 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+cff-version: 1.2.0
+title: beonux-calculator
+message: >-
+  If you refer to beonux-calculator in research or writing, please cite it
+  with these details.
+type: software
+authors:
+  - given-names: Sebastien
+    family-names: Rousseau
+    email: sebastienrousseau@users.noreply.github.com
+repository-code: https://github.com/beonux/beonux-calculator
+url: https://github.com/beonux/beonux-calculator
+abstract: >-
+  A calculator that takes a whole sum, keeps every number exact, and says
+  when it had to round.
+keywords:
+  - linux
+  - calculator
+  - unit-converter
+  - gtk4
+  - beonux
+license: GPL-3.0-or-later
+version: 0.0.1

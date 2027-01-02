@@ -1,0 +1,13 @@
+#compdef beonux-calculator
+# SPDX-FileCopyrightText: 2026 Sebastien Rousseau and Beonux contributors
+# SPDX-License-Identifier: GPL-3.0-or-later
+local -a commands=(
+    'sum:Answer a sum without a window'
+)
+_arguments \
+    '-h[Show the options]' \
+    '--help[Show the options]' \
+    '--help-all[Show all options]' \
+    '--help-gapplication[Show the options that GTK adds]' \
+    '1:command:{_describe command commands}' \
+    && return 0
