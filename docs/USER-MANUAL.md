@@ -1,6 +1,6 @@
 <!-- SPDX-License-Identifier: GPL-3.0-or-later -->
 
-# beonux-calculator: user manual
+# Calculator: user manual
 
 Type a whole sum and read the answer while you type.
 

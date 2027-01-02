@@ -14,7 +14,7 @@
 
 ## Why 100 percent
 
-A calculator that is wrong once is of no use. So `make coverage` wants every line and every region of `core`, and not a number below that. The window has no such number: `make window` uses it as a person would. With 95 percent, each change would need somebody to decide which lines may stay out, and those are the ones for a broken file or a full disk.
+A calculator that is wrong once is of no use. So `make coverage` wants every line and every region of `core`, and not a number below that. The window has no such number: `make window` uses it as a person would. With 95 percent, each change would need somebody to decide which lines may stay out. Those are often the lines for a broken file or a full disk.
 
 A line that no test can reach is written in another way or taken out. The number says only that each line ran. Whether the answer was right is for the tests themselves, the fuzzer and the proofs.
 

@@ -170,7 +170,7 @@ Calculator is for everyday sums that are exact. For functions, graphs and money 
 
 ### It does not round on the way
 
-A number is a fraction of two whole numbers of any length. Only a root that never ends is rounded, after 40 digits. When an answer had to be rounded for the window, it says so with `≈`, and the next sum still goes on with the exact number.
+A number is a fraction of two whole numbers of any length. Only a root that never ends is rounded, after 40 digits. When an answer had to be rounded for the window, it says so with `≈`. The next sum still goes on with the exact number.
 
 ### It reads numbers as you write them
 
@@ -178,7 +178,7 @@ A number is a fraction of two whole numbers of any length. Only a root that neve
 
 ### It says what is wrong
 
-A sum without an answer says why in one sentence, such as "Nothing can be divided by zero." While a sum is not finished, the last answer waits.
+A sum without an answer says why, such as "Nothing can be divided by zero". The last answer waits while a sum is unfinished.
 
 ---
 
