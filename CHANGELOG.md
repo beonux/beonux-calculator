@@ -10,6 +10,7 @@
 
 ### Changes
 
+- An answer that never ends shows 10 digits instead of 15. One that ends within 15 digits is still shown whole.
 - Custom golden-ratio symbolic icons (`π / √`, graduated ruler, counter-clockwise history clock) replace generic toolbar icons on the right, and a soft accent-tinted operator column sets `=` apart as the primary accent key while keeping WCAG AAA contrast.
 - The menu behind the b ends like that of every Beonux app: the user guide, which F1 opens too, "About Calculator" with the version, the licence and the website, and "Quit Calculator".
 - The keys stand in the order that people know from a phone: delete, AC, % and ÷ in the first row. The signs between two numbers have

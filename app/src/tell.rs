@@ -41,7 +41,7 @@ mod tests {
 
     #[test]
     fn a_rounded_answer_says_so() {
-        assert_eq!(ask(&["sum", "2/3"]), Some(Ok("≈ 0.666666666666667".to_owned())));
+        assert_eq!(ask(&["sum", "2/3"]), Some(Ok("≈ 0.6666666667".to_owned())));
         assert_eq!(ask(&["sum", "2/3*3"]), Some(Ok("2".to_owned())));
     }
 

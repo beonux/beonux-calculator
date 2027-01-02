@@ -287,7 +287,7 @@ mod linux {
 
     fn goes_on(seen: &Seen) {
         seen.press("1 ÷ 3 =");
-        assert_eq!(seen.answer(), "≈ 0.333333333333333");
+        assert_eq!(seen.answer(), "≈ 0.3333333333");
         seen.press("× 3 =");
         assert_eq!((seen.sum().text().as_str(), seen.answer().as_str()), ("(1÷3)×3", "1"));
         seen.press("9");
@@ -348,7 +348,7 @@ mod linux {
         seen.press("2 ÷ 3");
         seen.act("copy");
         let text = glib::MainContext::default().block_on(seen.0.clipboard().read_text_future());
-        assert_eq!(text.unwrap().unwrap(), "0.666666666666667");
+        assert_eq!(text.unwrap().unwrap(), "0.6666666667");
         seen.act("clear");
         assert_eq!(seen.answer(), "0");
     }

@@ -5,8 +5,10 @@ use crate::read::{Fault, work_out};
 use crate::show::{Signs, show};
 use crate::units::{Unit, turn};
 
-/// As many digits as fit in the window. A longer answer is rounded, and says so.
+/// An answer that ends within so many digits is shown whole.
 const DIGITS: usize = 15;
+/// One that does not end is rounded to so many, and says so. More of them tell a person nothing.
+const ENDLESS: usize = 10;
 /// What stands between two numbers, or before one.
 const BEFORE: &str = "+-−*×·/÷:(^√";
 /// What goes on with the last answer. Anything else begins a new sum.
@@ -142,7 +144,10 @@ impl Typed {
     }
 
     fn written(&self, number: &Fraction) -> Answer {
-        let (text, rounded) = show(number, DIGITS, self.signs);
+        let (text, rounded) = match show(number, DIGITS, self.signs) {
+            (text, false) => (text, false),
+            _ => show(number, ENDLESS, self.signs),
+        };
         Answer { text, rounded }
     }
 

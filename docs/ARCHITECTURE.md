@@ -37,7 +37,7 @@ Figure 1. The way of a key. The window hands it to the arithmetic, and shows wha
 
 1. The window gives each key to `Typed`, also a text that is pasted.
 2. [read.rs](../core/src/read.rs) reads the sum once from left to right and works it out on the way. It goes at most 100 brackets deep and reads at most 4,000 bytes.
-3. [show.rs](../core/src/show.rs) writes 15 digits, with the signs of the region.
+3. [show.rs](../core/src/show.rs) writes up to 15 digits, or 10 of a number that does not end, with the signs of the region.
 
 ## What checks it
 
