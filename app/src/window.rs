@@ -5,11 +5,11 @@ use std::cell::{Cell, RefCell};
 use std::rc::Rc;
 
 use beonux_calculator_core::{Fault, Typed};
-use beonux_look::menu::Line;
+use beonux_look::menu::{self, End, Line};
 use gtk::prelude::*;
 use gtk::{gio, glib};
 
-use crate::app_menu::{self, AppInfo};
+use crate::about;
 use crate::icons::{self, Tool};
 use crate::keys::{Key, Keys};
 use crate::past::Past;
@@ -274,16 +274,7 @@ fn menu() -> gtk::MenuButton {
         keys,
         action,
     };
-    let (title, summary, guide, about, quit, close) = about_words();
-    let info = AppInfo {
-        title: &title,
-        summary: &summary,
-        guide_label: &guide,
-        about_label: &about,
-        quit_label: &quit,
-        close_label: &close,
-    };
-    app_menu::build(
+    menu::whole(
         &say("App menu"),
         &[
             line("edit-copy-symbolic", &copy, "Ctrl Shift C", "win.copy"),
@@ -291,18 +282,11 @@ fn menu() -> gtk::MenuButton {
             line("document-open-recent-symbolic", &past, "Ctrl H", "win.past"),
             line("edit-delete-symbolic", &forget, "Ctrl Shift Del", "win.forget"),
         ],
-        &info,
-    )
-}
-
-fn about_words() -> (String, String, String, String, String, String) {
-    (
-        say("Calculator"),
-        say("Works out a whole sum with exact fractions and converts units."),
-        say("Calculator User Guide"),
-        say("About Calculator"),
-        say("Quit Calculator"),
-        say("Close"),
+        &End {
+            guide: &say("Calculator User Guide"),
+            about: &say("About Calculator"),
+            quit: &say("Quit Calculator"),
+        },
     )
 }
 
@@ -314,18 +298,11 @@ const DOES: [(&str, Does); 5] = [
     }),
     ("clear", |this| this.press(Key::Clear)),
     ("forget", |this| this.past.clear()),
-    ("guide", |_| app_menu::open_guide("beonux-calculator")),
+    ("guide", |this| {
+        about::guide(&this.window);
+    }),
     ("about", |this| {
-        let (title, summary, guide, about, quit, close) = about_words();
-        let info = AppInfo {
-            title: &title,
-            summary: &summary,
-            guide_label: &guide,
-            about_label: &about,
-            quit_label: &quit,
-            close_label: &close,
-        };
-        app_menu::show_about(&this.window, &info);
+        about::open(&this.window);
     }),
 ];
 

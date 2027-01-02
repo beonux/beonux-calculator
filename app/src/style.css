@@ -55,5 +55,3 @@ button.sum {
 }
 button.sum:hover, button.sum:active { background: var(--bx-raised); }
 button.sum:focus-visible { outline: 2px solid var(--bx-text); outline-offset: -2px; }
-.menu-sep { min-height: 1px; margin: 5px 8px; background: var(--bx-rim); }
-.about { padding: 34px 21px 21px 21px; }

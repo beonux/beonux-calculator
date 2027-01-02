@@ -116,6 +116,7 @@ Start with the [Beonux website](https://beonux.com/) for a tour of the desktop, 
 | [beonux-music](https://github.com/beonux/beonux-music) | Audio Player. In preparation. | Apps |
 | [beonux-terminal](https://github.com/beonux/beonux-terminal) | Terminal, for people who type commands. In preparation. | Apps |
 | [beonux-calculator](https://github.com/beonux/beonux-calculator) | Calculator, with exact fractions, units and a list of sums. In preparation. | Apps |
+| [beonux-app-store](https://github.com/beonux/beonux-app-store) | Apps: find and get what does a task. In preparation. | Apps |
 | [beonux-calendar](https://github.com/beonux/beonux-calendar) | Calendar, kept in one file on the computer. In preparation. | Apps |
 | [beonux-clock](https://github.com/beonux/beonux-clock) | Clock: world times, alarms, a stopwatch and timers. In preparation. | Apps |
 | [beonux-qr](https://github.com/beonux/beonux-qr) | QR codes, as a Rust library. | System |
@@ -194,8 +195,9 @@ There are no settings. The app follows the desktop between light and dark, and t
 | Ctrl and U | Turn the answer into another unit |
 | Ctrl and H | Show the earlier sums |
 | Ctrl, Shift and Delete | Forget the earlier sums |
-| F1 | Open Calculator User Guide |
-| Ctrl and W, or Ctrl and Q | Close the window |
+| F1 | Open the user guide |
+| Ctrl and W | Close the window |
+| Ctrl and Q | Close every window |
 
 ---
 

@@ -35,7 +35,7 @@ make install DESTDIR="$PWD/package" PREFIX=/usr
 | `PREFIX/bin/beonux-calculator` | the program |
 | `PREFIX/share/applications/org.beonux.Calculator.desktop` | the entry for the launcher |
 | `PREFIX/share/man/man1/beonux-calculator.1` | the manual page |
-| `PREFIX/share/doc/beonux-calculator/USER-MANUAL.md` | the offline user guide opened from the `b` menu and `F1` |
+| `PREFIX/share/doc/beonux-calculator/USER-MANUAL.md` | the user manual. The program has the same text inside, for its menu and for F1 |
 | `PREFIX/share/bash-completion/completions/`, `PREFIX/share/fish/vendor_completions.d/`, `PREFIX/share/zsh/site-functions/` | what each shell offers on Tab |
 | `PREFIX/share/licenses/beonux-calculator/` | the licences. The recipes add `crates.txt`, with the licence text of every crate inside the program, as most of them ask |
 

@@ -63,7 +63,10 @@ Ctrl and H shows the sums of this window. Press one to use it again. They are go
 | Ctrl+U | Units |
 | Ctrl+H | Earlier sums |
 | Ctrl+Shift+Delete | Forget the earlier sums |
-| Ctrl+W, Ctrl+Q | Close the window |
+| F1 | This guide |
+| F10 | Menu |
+| Ctrl+W | Close the window |
+| Ctrl+Q | Close every window |
 
 ## When there is no answer
 

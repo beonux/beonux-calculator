@@ -389,10 +389,21 @@ mod linux {
         until("the about window opens", || toplevel("About Calculator").is_some());
         let dialog = toplevel("About Calculator").unwrap();
         until("the about window has its size", || dialog.width() > 0);
-        assert!(labels_in(dialog.upcast_ref()).iter().any(|t| t.contains("Prodigy")));
+        assert!(labels_in(dialog.upcast_ref()).iter().any(|t| t == "Version 0.0.1"));
         reach::assert_that_each_control_is_reached(&dialog);
         close_button(&dialog).emit_clicked();
         until("the about window closes", || toplevel("About Calculator").is_none());
+        seen.act("guide");
+        until("the guide opens", || toplevel("Calculator User Guide").is_some());
+        let guide = toplevel("Calculator User Guide").unwrap();
+        seen.act("guide");
+        assert_eq!(
+            toplevel("Calculator User Guide").as_ref(),
+            Some(&guide),
+            "there is only one"
+        );
+        guide.close();
+        until("the guide closes", || toplevel("Calculator User Guide").is_none());
     }
 
     fn labels_in(root: &gtk::Widget) -> Vec<String> {
